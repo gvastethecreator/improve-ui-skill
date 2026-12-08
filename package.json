@@ -22,6 +22,6 @@
     "check": "node scripts/validate-skill.mjs SKILLS/improve-ui && node scripts/validate-evals.mjs evals/scenarios.json && node --check SKILLS/improve-ui/scripts/detect-ui-antipatterns.mjs && node --check SKILLS/improve-ui/scripts/run-interface-review.mjs && node --check SKILLS/improve-ui/scripts/generate-design-report.mjs && node scripts/run-tests.mjs --profile core && node scripts/run-tests.mjs --profile browser"
   },
   "devDependencies": {
-    "playwright": "1.62.1"
+    "playwright": "1.65.2"
   }
 }
