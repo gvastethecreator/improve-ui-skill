@@ -35,6 +35,8 @@ Every core action without a pointer: logical tab order; expected keys; visible d
 
 Test forward and reverse traversal. Check focus in every theme the path uses.
 
+The ring shows for keyboard only: a control that calls `focus()` after a pointer press uses `focus({ focusVisible: false })`. Draw it around the part that takes input (the cap, the window), not over marks and legends.
+
 ## Forms and status
 
 Persistent label per field — placeholder is not a label. Appropriate `type`, `name`, `autocomplete`, input mode, required/invalid semantics. Disable `spellcheck` only if correction is harmful — email addresses, usernames, codes, tokens. Keep paste, autofill, password managers, and mobile keyboards functional. Associate instructions and errors with the field; keep entered values after failure. Submission failure: focus or summarize the first error; no confusing jump. Expose pending and disabled reasons; prevent harmful duplicate submission; do not hide recovery. Announce important async status and validation changes with an appropriate live region; avoid verbose or constantly updating announcements. Visible text and accessible names must stay consistent. If a compliant alternative is required, avoid authentication that depends only on memory, transcription, or cognitive puzzles.
@@ -65,7 +67,7 @@ User-controlled text size is a layout problem: stack icon-plus-label rows; drop 
 
 Do not override user contrast, transparency, motion, or forced-colors settings to preserve a mock. Custom palettes that claim those modes need matching variants, including a higher-contrast pair.
 
-Treat browser/runtime contrast sampling as a lead; check complex backgrounds by hand.
+Treat browser/runtime contrast sampling as a lead; check complex backgrounds by hand. A probe samples the text's inner box and its visible layer, not the edge or an unlit layer; rerun it after every color mix change. A smooth ink ramp gives grey on grey near the threshold: switch ink in a step.
 
 ## Pointer, touch, and gestures
 

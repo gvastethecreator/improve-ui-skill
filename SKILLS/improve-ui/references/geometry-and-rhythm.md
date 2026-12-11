@@ -133,6 +133,18 @@ Two passes:
 - variable-content stability
 - scrollbar, seam, and safe-area treatment
 
+### Measured spacing pass
+
+- Measure painted ink (cap top, baseline, painted parts), not text nodes or element boxes. Ignore a decorative layer only when it leaves its part's box.
+- Before judging an edge, make test containers hug their content; read the computed `gap` (a rotating part inflates its box); measure popovers after their entry ends.
+- A padding is off the step only when the raw value and the value plus border are both off. Group a relation by part size and page; compare it by role across components.
+- Round density-scaled tokens to the grid where they are defined, never per component.
+- One `gap` on the container; no margins on text inside a flex column; never reset margins after flow rules.
+- A control beside a label with a description: `items-start`, control as tall as the first line; derive centering offsets per size, `(line - box) / 2`.
+- Parts reused inside a block sit on the block's grid, not their own margins.
+- Before and after: same script, same fixture version; rebuild the before instead of reusing an old table.
+- A crowded block that is already on the grid: count visible elements (borders, labels, lights, value boxes) and cut 30-40 % with no lost function; one accent per unit, hairlines instead of boxes, secondary labels on hover.
+
 Full-frame evidence for structure; DPR 2 or focused crops for finish. Record measured deltas when the issue repeats. Pass only when every material exception is intentional or explicitly blocked.
 
 ## Failure patterns

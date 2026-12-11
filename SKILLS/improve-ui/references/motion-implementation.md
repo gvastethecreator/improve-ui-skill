@@ -20,6 +20,18 @@ When a remount restores an already displayed state, avoid replaying a first-run 
 
 For a performance claim or observed stutter, compare the affected cost under representative build and workload settings. Add device classes only when the claimed target requires them. Use the metric that observes the failure: frame time, long tasks, layout/paint cost, memory or input latency. Bounded microtransition: inspect interruption, repetition, and reduced motion in the shipped build; profile if evidence suggests cost. Dev-mode stutter and flagship-laptop smoothness are unreliable. Preserve route, device, state, capture or metrics, and reduced-motion result with the verdict.
 
+## Prove The Route That Ran
+
+When several engines or libraries can run one motion:
+
+- Prove what moves the element in each style or appearance, not one style per component.
+- Identify the engine by its fingerprint (a CSS transition, a Web Animation, the library chunk loaded), not by the selected setting. Harnesses register the same engines as the app. With linked dependencies, give the dev server its own bundler cache outside the worktree; a shared cache makes libraries fall back silently.
+- Measure on a production build, a small isolated page, warm; set the engine before the app boots. Time from the first frame that changes, over 24+ repeats. Review press, hold, and release as frame strips with a timing table.
+- An instant style that hands over to a tween leaves the part still one frame: start the tween about 35 % in.
+- Clear every inline property the tween wrote (`transition`, `translate`, `scale`) on every engine, also after an instant jump, two frames after the end. Store rest values before the state change; always mount the layer that animates.
+- GSAP writes `transform` and overrides CSS `translate` and `scale`: center animated parts with flex or margins, and keep a layout offset in its own property. For an SVG `<g>`, animate a driver element and copy its value.
+- Check each engine's time unit (ms or s). Filter `transitionend` by target and property: it bubbles from children.
+
 ## Synchronize To Rendered Milestones
 
 Do not coordinate a state change with a timeout copied from the CSS duration — delays, reduced mode, background tabs, interrupted transitions, and future token changes make it drift.
