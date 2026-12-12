@@ -94,7 +94,7 @@ For progressive CSS entry, keep the normal state visible; use `@starting-style` 
 
 Older browsers render the final visible state. If entry motion matters, check support; never make comprehension depend on it.
 
-Stagger only when staged attention helps; gaps around `30–80ms`. Avoid stagger in dense lists, tables, logs, repeated workflows. Do not default to `100ms` gaps for routine UI.
+Stagger only when staged attention helps. Try shrinking gaps of `30–80ms` across the first visible group. Check the last start and finish with a long list. For example, four starts at 0, 50, 90 and 120 ms with 180 ms transitions finish in 300 ms. Keep later items available immediately. Skip stagger in dense lists, tables, logs and repeated workflows.
 
 If disappearance must feel immediate or updates happen frequently, skip exit animation.
 
