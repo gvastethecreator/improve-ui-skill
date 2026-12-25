@@ -127,11 +127,9 @@ The contract scenario suite in [evals/scenarios.json](./evals/scenarios.json) co
 
 CI runs validation and the full test suite on Windows and Ubuntu with Node 22 and 24.
 
-## Canonical Source And Local Junctions
+## Canonical Source
 
-`SKILLS/improve-ui` is the only editable skill directory. On a maintainer machine, `agents-matrix`, `.agents`, and `.codex` must be direct junctions to that directory. Never edit or synchronize a second physical copy: copies drift and a mirror conflicts with the active junction topology.
-
-Consumer copy installs remain separate release artifacts; do not use them as a maintainer update path.
+`SKILLS/improve-ui` is the single editable skill directory. Consumer copy installs remain separate release artifacts; do not use them as a maintainer update path.
 
 ## Package Map
 
