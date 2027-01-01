@@ -26,9 +26,16 @@ function proofFixture({
   fullPageHeight = 96,
 } = {}) {
   const workspace = makeWorkspace("improve-ui-proof-");
-  const target = writeFixture(workspace, "target.tsx", "export const Target = () => <main>proof</main>;");
+  const target = writeFixture(
+    workspace,
+    "target.tsx",
+    "export const Target = () => <main>proof</main>;",
+  );
   const baseWidth = Math.round(64 * deviceScaleFactor);
-  const baseHeight = kind === "full-page" ? Math.round(fullPageHeight * deviceScaleFactor) : Math.round(48 * deviceScaleFactor);
+  const baseHeight =
+    kind === "full-page"
+      ? Math.round(fullPageHeight * deviceScaleFactor)
+      : Math.round(48 * deviceScaleFactor);
   const beforeImage = pngBuffer(baseWidth, baseHeight, [32, 64, 96, 255]);
   const before = writeFixture(workspace, "before.png", beforeImage);
   const after = writeFixture(
@@ -40,13 +47,15 @@ function proofFixture({
         ? pngBuffer(1, 1, [0, 0, 0, 255])
         : fakeAfterPng
           ? fakePngHeader(64, 48)
-        : identicalAfterImage
-          ? beforeImage
-          : pngBuffer(
-              differentAfterDimensions ? baseWidth + 1 : Math.round(64 * afterDeviceScaleFactor),
-              afterKind === "full-page" ? Math.round(fullPageHeight * afterDeviceScaleFactor) : Math.round(48 * afterDeviceScaleFactor),
-              [48, 96, 144, 255],
-            ),
+          : identicalAfterImage
+            ? beforeImage
+            : pngBuffer(
+                differentAfterDimensions ? baseWidth + 1 : Math.round(64 * afterDeviceScaleFactor),
+                afterKind === "full-page"
+                  ? Math.round(fullPageHeight * afterDeviceScaleFactor)
+                  : Math.round(48 * afterDeviceScaleFactor),
+                [48, 96, 144, 255],
+              ),
   );
   if (corruptAfterCrc) {
     const bytes = fs.readFileSync(after);
@@ -54,19 +63,36 @@ function proofFixture({
     fs.writeFileSync(after, bytes);
   }
   const beforeEntry = {
-    artifact: "before.png", state: "default", viewport: "64x48", kind, deviceScaleFactor, sha256: sha256(before),
+    artifact: "before.png",
+    state: "default",
+    viewport: "64x48",
+    kind,
+    deviceScaleFactor,
+    sha256: sha256(before),
   };
   const afterEntry = {
-    artifact: "after.png", state: afterState, viewport: afterViewport, kind: afterKind, deviceScaleFactor: afterDeviceScaleFactor,
+    artifact: "after.png",
+    state: afterState,
+    viewport: afterViewport,
+    kind: afterKind,
+    deviceScaleFactor: afterDeviceScaleFactor,
     sha256: corruptHash ? "0".repeat(64) : sha256(after),
   };
   if (omitKind) delete afterEntry.kind;
-  const manifest = writeFixture(workspace, "proof.json", JSON.stringify({
-    version,
-    claim,
-    before: beforeEntry,
-    after: afterEntry,
-  }, null, 2));
+  const manifest = writeFixture(
+    workspace,
+    "proof.json",
+    JSON.stringify(
+      {
+        version,
+        claim,
+        before: beforeEntry,
+        after: afterEntry,
+      },
+      null,
+      2,
+    ),
+  );
   if (missingAfter) fs.rmSync(after);
   return { workspace, target, manifest };
 }
@@ -75,19 +101,39 @@ test("free-form change proof is rejected instead of self-attesting", () => {
   const fixture = proofFixture();
   const outDir = path.join(fixture.workspace, "report");
 
-  const result = runReview(["--path", fixture.target, "--out", outDir, "--strict", "--require-change-proof", "--change-proof", "looks good"]);
+  const result = runReview([
+    "--path",
+    fixture.target,
+    "--out",
+    outDir,
+    "--strict",
+    "--require-change-proof",
+    "--change-proof",
+    "looks good",
+  ]);
 
   assert.equal(result.status, 1, result.stdout || result.stderr);
   const review = readReview(outDir);
   assert.equal(review.evidenceCoverage.changeProof.status, "blocked");
-  assert.match(review.ledger.blockers.map((item) => item.reason).join(" "), /manifest could not be loaded/i);
+  assert.match(
+    review.ledger.blockers.map((item) => item.reason).join(" "),
+    /manifest could not be loaded/i,
+  );
 });
 
 test("a directory cannot masquerade as a proof manifest and still produces a blocked report", () => {
   const fixture = proofFixture();
   const outDir = path.join(fixture.workspace, "report-directory");
 
-  const result = runReview(["--path", fixture.target, "--out", outDir, "--strict", "--proof-manifest", fixture.workspace]);
+  const result = runReview([
+    "--path",
+    fixture.target,
+    "--out",
+    outDir,
+    "--strict",
+    "--proof-manifest",
+    fixture.workspace,
+  ]);
 
   assert.equal(result.status, 1, result.stdout || result.stderr);
   assert.equal(readReview(outDir).evidenceCoverage.changeProof.status, "blocked");
@@ -97,7 +143,16 @@ test("a valid manifest proves existing same-state same-viewport artifacts by has
   const fixture = proofFixture();
   const outDir = path.join(fixture.workspace, "report");
 
-  const result = runReview(["--path", fixture.target, "--out", outDir, "--strict", "--require-change-proof", "--proof-manifest", fixture.manifest]);
+  const result = runReview([
+    "--path",
+    fixture.target,
+    "--out",
+    outDir,
+    "--strict",
+    "--require-change-proof",
+    "--proof-manifest",
+    fixture.manifest,
+  ]);
 
   assert.equal(result.status, 0, result.stdout || result.stderr);
   const review = readReview(outDir);
@@ -115,32 +170,72 @@ test("a valid manifest proves existing same-state same-viewport artifacts by has
 
 test("different PNG compression cannot prove a visual change when decoded pixels are identical", () => {
   const workspace = makeWorkspace("improve-ui-proof-pixel-identity-");
-  const target = writeFixture(workspace, "target.tsx", "export const Target = () => <main>proof</main>;");
+  const target = writeFixture(
+    workspace,
+    "target.tsx",
+    "export const Target = () => <main>proof</main>;",
+  );
   const pixels = [32, 64, 96, 255];
   const before = writeFixture(workspace, "before.png", pngBuffer(64, 48, pixels, 1));
   const after = writeFixture(workspace, "after.png", pngBuffer(64, 48, pixels, 9));
   assert.notEqual(sha256(before), sha256(after), "fixture PNG containers must differ");
-  const manifest = writeFixture(workspace, "proof.json", JSON.stringify({
-    version: 1,
-    claim: "The primary state changed.",
-    before: { artifact: "before.png", state: "default", viewport: "64x48", kind: "viewport", sha256: sha256(before) },
-    after: { artifact: "after.png", state: "default", viewport: "64x48", kind: "viewport", sha256: sha256(after) },
-  }));
+  const manifest = writeFixture(
+    workspace,
+    "proof.json",
+    JSON.stringify({
+      version: 1,
+      claim: "The primary state changed.",
+      before: {
+        artifact: "before.png",
+        state: "default",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(before),
+      },
+      after: {
+        artifact: "after.png",
+        state: "default",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(after),
+      },
+    }),
+  );
   const outDir = path.join(workspace, "report");
 
-  const result = runReview(["--path", target, "--out", outDir, "--strict", "--require-change-proof", "--proof-manifest", manifest]);
+  const result = runReview([
+    "--path",
+    target,
+    "--out",
+    outDir,
+    "--strict",
+    "--require-change-proof",
+    "--proof-manifest",
+    manifest,
+  ]);
 
   assert.equal(result.status, 1, result.stdout || result.stderr);
   const review = readReview(outDir);
   assert.equal(review.evidenceCoverage.changeProof.status, "blocked");
-  assert.match(review.ledger.blockers.map((blocker) => blocker.reason).join(" "), /pixel|visual|identical/i);
+  assert.match(
+    review.ledger.blockers.map((blocker) => blocker.reason).join(" "),
+    /pixel|visual|identical/i,
+  );
 });
 
 test("proof supports DPR-aware viewport and full-page evidence with explicit kinds", () => {
   for (const variant of [{ deviceScaleFactor: 2 }, { kind: "full-page", fullPageHeight: 96 }]) {
     const fixture = proofFixture(variant);
     const outDir = path.join(fixture.workspace, "report");
-    const result = runReview(["--path", fixture.target, "--out", outDir, "--strict", "--proof-manifest", fixture.manifest]);
+    const result = runReview([
+      "--path",
+      fixture.target,
+      "--out",
+      outDir,
+      "--strict",
+      "--proof-manifest",
+      fixture.manifest,
+    ]);
 
     assert.equal(result.status, 0, result.stdout || result.stderr);
     const proof = readReview(outDir).proof;
@@ -172,7 +267,15 @@ test("proof rejects unsupported versions, empty claims, placeholders, and mismat
     const fixture = proofFixture(variant);
     const outDir = path.join(fixture.workspace, "report");
 
-    const result = runReview(["--path", fixture.target, "--out", outDir, "--strict", "--proof-manifest", fixture.manifest]);
+    const result = runReview([
+      "--path",
+      fixture.target,
+      "--out",
+      outDir,
+      "--strict",
+      "--proof-manifest",
+      fixture.manifest,
+    ]);
 
     assert.equal(result.status, 1, result.stdout || result.stderr);
     const review = readReview(outDir);
@@ -184,7 +287,14 @@ test("reproducibility metadata is deterministic for the same review inputs", () 
   const fixture = proofFixture();
   const outA = path.join(fixture.workspace, "report-a");
   const outB = path.join(fixture.workspace, "report-b");
-  const args = ["--path", fixture.target, "--proof-manifest", fixture.manifest, "--viewport", "64x48"];
+  const args = [
+    "--path",
+    fixture.target,
+    "--proof-manifest",
+    fixture.manifest,
+    "--viewport",
+    "64x48",
+  ];
 
   const first = runReview([...args, "--out", outA]);
   const second = runReview([...args, "--out", outB]);
@@ -193,7 +303,10 @@ test("reproducibility metadata is deterministic for the same review inputs", () 
   assert.equal(second.status, 0, second.stdout || second.stderr);
   const metadataA = readReview(outA).metadata;
   const metadataB = readReview(outB).metadata;
-  assert.equal(metadataA.reproducibility.configurationSha256, metadataB.reproducibility.configurationSha256);
+  assert.equal(
+    metadataA.reproducibility.configurationSha256,
+    metadataB.reproducibility.configurationSha256,
+  );
   assert.equal(metadataA.reproducibility.harnessSha256, metadataB.reproducibility.harnessSha256);
   assert.match(metadataA.reproducibility.configurationSha256, /^[a-f0-9]{64}$/);
   assert.deepEqual(metadataA.reproducibility.targetGit, metadataB.reproducibility.targetGit);

@@ -1,6 +1,6 @@
-# Improve UI Package Map
+# Repair and review tools
 
-Open after `SKILL.md` selects a concern. Do not preload every document.
+Open after `review-toolkit.md` selects a concern. Do not preload every document.
 
 ## Workflow And Evidence
 
@@ -22,6 +22,7 @@ Open after `SKILL.md` selects a concern. Do not preload every document.
 - [Thresholds and defaults](references/thresholds-and-defaults.md)
 - [Foundation](references/foundation.md)
 - [Visual quality](references/visual-quality.md)
+- [Typography](references/typography.md), with the in-page [type audit](scripts/type-audit.js)
 - [Geometry and rhythm](references/geometry-and-rhythm.md)
 - [Authorship and specificity](references/authorship-and-specificity.md)
 - [Copy and writing quality](references/copy-and-writing.md)

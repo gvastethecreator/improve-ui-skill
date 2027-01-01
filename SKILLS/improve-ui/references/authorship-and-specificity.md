@@ -32,14 +32,14 @@ Do not “fix” this by auto-selecting monochrome brutalism, beige luxury, acid
 
 For each major decision:
 
-~~~text
+```text
 decision:
 caused by: product | data | workflow | audience | material | place | proof | interaction
 visible consequence:
 what a competitor could not reuse:
 state where it earns its cost:
 kill condition:
-~~~
+```
 
 If a change is justified only by a style adjective, look for the product or brief behind it. Reuse after a noun swap can expose missing context, but does not by itself prove poor design or AI authorship. Familiar controls and proven layouts can be the right choice.
 
@@ -103,7 +103,7 @@ Defense is a list of fonts, colors, shadows, gradients, effects, or anti-pattern
 
 Do not say “make it less generic.” Say:
 
-~~~text
+```text
 generic structure:
 why it could belong to anyone:
 real product cause:
@@ -112,6 +112,6 @@ content/assets required:
 signature behavior:
 states that must survive:
 proof target:
-~~~
+```
 
 Specificity is an implementation contract, not a compliment.

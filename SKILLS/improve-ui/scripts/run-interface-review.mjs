@@ -12,8 +12,22 @@ import { designReportManifestFromReview, writeDesignReport } from "./generate-de
 const require = createRequire(import.meta.url);
 const severityRank = { P0: 0, P1: 1, P2: 2, P3: 3 };
 const assessmentVerdicts = new Set(["blocked", "incomplete"]);
-const dimensionNames = ["accessibility", "performance", "themingDesignSystem", "responsiveContent", "visualTrustFit"];
-const asyncStateNames = ["empty", "loading", "error", "permission", "long-content", "slow-network", "rapid-click"];
+const dimensionNames = [
+  "accessibility",
+  "performance",
+  "themingDesignSystem",
+  "responsiveContent",
+  "visualTrustFit",
+];
+const asyncStateNames = [
+  "empty",
+  "loading",
+  "error",
+  "permission",
+  "long-content",
+  "slow-network",
+  "rapid-click",
+];
 const harnessVersion = "2.2.0";
 const root = findRepoRoot();
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -32,9 +46,10 @@ if (!options.path && !options.url) {
 
 const slug = options.slug || slugify(options.url || options.path || "review");
 const outputMode = options.out ? "explicit" : "temporary";
-const outDir = outputMode === "explicit"
-  ? path.resolve(options.out)
-  : fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `improve-ui-review-${slug}-`)));
+const outDir =
+  outputMode === "explicit"
+    ? path.resolve(options.out)
+    : fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `improve-ui-review-${slug}-`)));
 const screenshotsDir = path.join(outDir, "screenshots");
 const reportAssetsDir = path.join(outDir, "report-assets");
 const ownershipMarkerPath = path.join(outDir, ".improve-ui-owned.json");
@@ -63,11 +78,15 @@ const review = {
       register: options.register || "unknown",
       surface: options.surface || "unknown",
       viewports: options.viewports,
-      states: options.states.length ? options.states : options.actionGroups.map((group) => group.name),
+      states: options.states.length
+        ? options.states
+        : options.actionGroups.map((group) => group.name),
       waitUntil: options.waitUntil,
       settleMs: options.settleMs,
       deviceScaleFactor: options.deviceScaleFactor,
-      proofManifest: options.proofManifest ? displayPath(path.resolve(options.proofManifest)) : null,
+      proofManifest: options.proofManifest
+        ? displayPath(path.resolve(options.proofManifest))
+        : null,
       strictPolicy: {
         enabled: options.strict,
         p0P1: "unresolved objective findings fail",
@@ -167,10 +186,18 @@ if (review.assessment.verdict === "blocked") {
 if (options.proofManifest && !review.proof) {
   setExitCode(1);
 }
-if (options.failOn && gateableFindings(review.findings).some((finding) => severityRank[finding.severity] <= severityRank[options.failOn])) {
+if (
+  options.failOn &&
+  gateableFindings(review.findings).some(
+    (finding) => severityRank[finding.severity] <= severityRank[options.failOn],
+  )
+) {
   setExitCode(1);
 }
-if (options.fail && (review.gates.some((gate) => gate.status === "fail") || review.ledger.blockers.length)) {
+if (
+  options.fail &&
+  (review.gates.some((gate) => gate.status === "fail") || review.ledger.blockers.length)
+) {
   setExitCode(1);
 }
 if (options.strict && strictFailed(review)) {
@@ -185,7 +212,12 @@ function validateTargets(targetReview) {
   if (options.path) {
     const targetPath = path.resolve(options.path);
     if (!fs.existsSync(targetPath)) {
-      addBlocker(targetReview, "static-target", `Static target does not exist: ${targetPath}`, true);
+      addBlocker(
+        targetReview,
+        "static-target",
+        `Static target does not exist: ${targetPath}`,
+        true,
+      );
       result.static = false;
       result.fatal = true;
     }
@@ -203,7 +235,11 @@ function validateTargets(targetReview) {
     }
   }
   if (options.requireRuntime && !options.url) {
-    addBlocker(targetReview, "runtime-target", "Runtime evidence is required but --url was not provided.");
+    addBlocker(
+      targetReview,
+      "runtime-target",
+      "Runtime evidence is required but --url was not provided.",
+    );
     result.runtime = false;
   }
   return result;
@@ -236,7 +272,9 @@ function buildMetadata() {
     requireRuntime: options.requireRuntime,
     requireChangeProof: options.requireChangeProof,
     proofManifest: options.proofManifest ? path.resolve(options.proofManifest) : null,
-    proofManifestSha256: options.proofManifest ? fileSha256OrNull(path.resolve(options.proofManifest)) : null,
+    proofManifestSha256: options.proofManifest
+      ? fileSha256OrNull(path.resolve(options.proofManifest))
+      : null,
   };
   return {
     harness: { version: harnessVersion, schemaVersion: 2 },
@@ -305,26 +343,38 @@ function loadProofManifest(targetReview, manifestFile) {
     manifestBytes = fs.readFileSync(absoluteManifest);
     manifest = JSON.parse(manifestBytes.toString("utf8"));
   } catch (error) {
-    addBlocker(targetReview, "change-proof", `Proof manifest could not be loaded: ${error.message}`);
+    addBlocker(
+      targetReview,
+      "change-proof",
+      `Proof manifest could not be loaded: ${error.message}`,
+    );
     return null;
   }
 
   try {
     if (manifest.version !== 1) throw new Error("version must be exactly 1");
-    if (typeof manifest.claim !== "string" || !manifest.claim.trim()) throw new Error("claim must be a non-empty string");
+    if (typeof manifest.claim !== "string" || !manifest.claim.trim())
+      throw new Error("claim must be a non-empty string");
     const before = validateProofArtifact(manifest.before, "before", absoluteManifest);
     const after = validateProofArtifact(manifest.after, "after", absoluteManifest);
-    if (before.state !== after.state) throw new Error(`before/after states differ (${before.state} vs ${after.state})`);
-    if (before.viewport !== after.viewport) throw new Error(`before/after viewports differ (${before.viewport} vs ${after.viewport})`);
-    if (before.kind !== after.kind) throw new Error(`before/after kinds differ (${before.kind} vs ${after.kind})`);
+    if (before.state !== after.state)
+      throw new Error(`before/after states differ (${before.state} vs ${after.state})`);
+    if (before.viewport !== after.viewport)
+      throw new Error(`before/after viewports differ (${before.viewport} vs ${after.viewport})`);
+    if (before.kind !== after.kind)
+      throw new Error(`before/after kinds differ (${before.kind} vs ${after.kind})`);
     if (before.deviceScaleFactor !== after.deviceScaleFactor) {
-      throw new Error(`before/after deviceScaleFactor differs (${before.deviceScaleFactor} vs ${after.deviceScaleFactor})`);
+      throw new Error(
+        `before/after deviceScaleFactor differs (${before.deviceScaleFactor} vs ${after.deviceScaleFactor})`,
+      );
     }
     if (before.sha256 === after.sha256) {
       throw new Error("before/after artifacts are byte-identical and do not evidence a change");
     }
     if (before.pixelSha256 === after.pixelSha256) {
-      throw new Error("before/after decoded pixels are visually identical and do not evidence a change");
+      throw new Error(
+        "before/after decoded pixels are visually identical and do not evidence a change",
+      );
     }
     const proof = {
       version: manifest.version ?? 1,
@@ -358,29 +408,42 @@ function revalidateProofAtEnd(targetReview, manifestFile) {
   const refreshed = loadProofManifest(scratchReview, manifestFile);
   if (refreshed && stableStringify(refreshed) === stableStringify(targetReview.proof)) return true;
 
-  const reason = scratchReview.ledger.blockers.map((blocker) => blocker.reason).join(" ")
-    || "proof manifest or artifact metadata changed after initial validation";
+  const reason =
+    scratchReview.ledger.blockers.map((blocker) => blocker.reason).join(" ") ||
+    "proof manifest or artifact metadata changed after initial validation";
   targetReview.proof = null;
-  targetReview.ledger.evidence = targetReview.ledger.evidence.filter((item) => item.type !== "change-proof");
+  targetReview.ledger.evidence = targetReview.ledger.evidence.filter(
+    (item) => item.type !== "change-proof",
+  );
   addBlocker(targetReview, "change-proof", `Final proof revalidation failed: ${reason}`);
   return false;
 }
 
 function validateProofArtifact(entry, label, manifestFile) {
   if (!entry || typeof entry !== "object") throw new Error(`${label} must be an object`);
-  if (typeof entry.artifact !== "string" || !entry.artifact.trim()) throw new Error(`${label}.artifact is required`);
-  if (typeof entry.state !== "string" || !entry.state.trim()) throw new Error(`${label}.state is required`);
+  if (typeof entry.artifact !== "string" || !entry.artifact.trim())
+    throw new Error(`${label}.artifact is required`);
+  if (typeof entry.state !== "string" || !entry.state.trim())
+    throw new Error(`${label}.state is required`);
   const kind = normalizeProofKind(entry.kind, `${label}.kind`);
-  const deviceScaleFactor = normalizeDeviceScaleFactor(entry.deviceScaleFactor, `${label}.deviceScaleFactor`);
+  const deviceScaleFactor = normalizeDeviceScaleFactor(
+    entry.deviceScaleFactor,
+    `${label}.deviceScaleFactor`,
+  );
   const viewport = normalizeProofViewport(entry.viewport, `${label}.viewport`);
   const expectedHash = String(entry.sha256 || "").toLowerCase();
-  if (!/^[a-f0-9]{64}$/.test(expectedHash)) throw new Error(`${label}.sha256 must be a 64-character SHA-256`);
+  if (!/^[a-f0-9]{64}$/.test(expectedHash))
+    throw new Error(`${label}.sha256 must be a 64-character SHA-256`);
   const absoluteArtifact = path.resolve(path.dirname(manifestFile), entry.artifact);
   if (isReservedOutputPath(absoluteArtifact)) {
-    throw new Error(`${label}.artifact overlaps or aliases a reserved output path for the current review run`);
+    throw new Error(
+      `${label}.artifact overlaps or aliases a reserved output path for the current review run`,
+    );
   }
   if (isCurrentOwnedOutputPath(absoluteArtifact)) {
-    throw new Error(`${label}.artifact overlaps or aliases an output file owned by the current review run`);
+    throw new Error(
+      `${label}.artifact overlaps or aliases an output file owned by the current review run`,
+    );
   }
   if (!fs.existsSync(absoluteArtifact) || !fs.statSync(absoluteArtifact).isFile()) {
     throw new Error(`${label}.artifact does not exist: ${absoluteArtifact}`);
@@ -388,7 +451,8 @@ function validateProofArtifact(entry, label, manifestFile) {
   const image = inspectProofImage(absoluteArtifact, label);
   validateProofPixelContract(image, viewport, kind, deviceScaleFactor, label);
   const actualHash = hashText(image.bytes);
-  if (actualHash !== expectedHash) throw new Error(`${label}.sha256 does not match artifact content`);
+  if (actualHash !== expectedHash)
+    throw new Error(`${label}.sha256 does not match artifact content`);
   return {
     artifact: displayPath(absoluteArtifact),
     state: entry.state.trim(),
@@ -414,7 +478,12 @@ function normalizeProofKind(value, field) {
 
 function normalizeDeviceScaleFactor(value, field) {
   const deviceScaleFactor = value === undefined ? 1 : value;
-  if (typeof deviceScaleFactor !== "number" || !Number.isFinite(deviceScaleFactor) || deviceScaleFactor <= 0 || deviceScaleFactor > 8) {
+  if (
+    typeof deviceScaleFactor !== "number" ||
+    !Number.isFinite(deviceScaleFactor) ||
+    deviceScaleFactor <= 0 ||
+    deviceScaleFactor > 8
+  ) {
     throw new Error(`${field} must be a number greater than 0 and at most 8`);
   }
   return deviceScaleFactor;
@@ -424,22 +493,53 @@ function validateProofPixelContract(image, viewport, kind, deviceScaleFactor, la
   const match = viewport.match(/^(\d+)x(\d+)$/);
   const expectedWidth = Math.round(Number(match[1]) * deviceScaleFactor);
   const expectedHeight = Math.round(Number(match[2]) * deviceScaleFactor);
-  if (kind === "viewport" && (image.pixelWidth !== expectedWidth || image.pixelHeight !== expectedHeight)) {
-    throw new Error(`${label}.artifact viewport pixels must be ${expectedWidth}x${expectedHeight}; got ${image.pixelWidth}x${image.pixelHeight}`);
+  if (
+    kind === "viewport" &&
+    (image.pixelWidth !== expectedWidth || image.pixelHeight !== expectedHeight)
+  ) {
+    throw new Error(
+      `${label}.artifact viewport pixels must be ${expectedWidth}x${expectedHeight}; got ${image.pixelWidth}x${image.pixelHeight}`,
+    );
   }
-  if (kind === "full-page" && (image.pixelWidth < expectedWidth || image.pixelHeight < expectedHeight)) {
-    throw new Error(`${label}.artifact full-page pixels must be at least ${expectedWidth}x${expectedHeight}; got ${image.pixelWidth}x${image.pixelHeight}`);
+  if (
+    kind === "full-page" &&
+    (image.pixelWidth < expectedWidth || image.pixelHeight < expectedHeight)
+  ) {
+    throw new Error(
+      `${label}.artifact full-page pixels must be at least ${expectedWidth}x${expectedHeight}; got ${image.pixelWidth}x${image.pixelHeight}`,
+    );
   }
 }
 
 function inspectProofImage(file, label) {
   const image = inspectPng(file, `${label}.artifact`);
-  return validateProofImageDimensions(image.bytes, image.mediaType, image.pixelWidth, image.pixelHeight, image.pixelSha256, label);
+  return validateProofImageDimensions(
+    image.bytes,
+    image.mediaType,
+    image.pixelWidth,
+    image.pixelHeight,
+    image.pixelSha256,
+    label,
+  );
 }
 
-function validateProofImageDimensions(bytes, mediaType, pixelWidth, pixelHeight, pixelSha256, label) {
-  if (!Number.isInteger(pixelWidth) || !Number.isInteger(pixelHeight) || pixelWidth < 32 || pixelHeight < 32) {
-    throw new Error(`${label}.artifact must be at least 32x32 pixels; got ${pixelWidth}x${pixelHeight}`);
+function validateProofImageDimensions(
+  bytes,
+  mediaType,
+  pixelWidth,
+  pixelHeight,
+  pixelSha256,
+  label,
+) {
+  if (
+    !Number.isInteger(pixelWidth) ||
+    !Number.isInteger(pixelHeight) ||
+    pixelWidth < 32 ||
+    pixelHeight < 32
+  ) {
+    throw new Error(
+      `${label}.artifact must be at least 32x32 pixels; got ${pixelWidth}x${pixelHeight}`,
+    );
   }
   return { bytes, mediaType, pixelWidth, pixelHeight, pixelSha256 };
 }
@@ -447,7 +547,8 @@ function validateProofImageDimensions(bytes, mediaType, pixelWidth, pixelHeight,
 function inspectPng(file, label) {
   const bytes = fs.readFileSync(file);
   const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  if (bytes.length < 57 || !bytes.subarray(0, 8).equals(signature)) throw new Error(`${label} must be a structurally valid PNG image`);
+  if (bytes.length < 57 || !bytes.subarray(0, 8).equals(signature))
+    throw new Error(`${label} must be a structurally valid PNG image`);
   let offset = 8;
   let header = null;
   let sawIdat = false;
@@ -480,12 +581,20 @@ function inspectPng(file, label) {
         filter: bytes[dataStart + 11],
         interlace: bytes[dataStart + 12],
       };
-      if (!header.width || !header.height || header.bitDepth !== 8 || ![2, 6].includes(header.colorType)
-        || header.compression !== 0 || header.filter !== 0 || header.interlace !== 0) {
+      if (
+        !header.width ||
+        !header.height ||
+        header.bitDepth !== 8 ||
+        ![2, 6].includes(header.colorType) ||
+        header.compression !== 0 ||
+        header.filter !== 0 ||
+        header.interlace !== 0
+      ) {
         throw new Error(`${label} PNG must be non-interlaced 8-bit RGB or RGBA`);
       }
     } else if (type === "IDAT") {
-      if (!header || idatEnded) throw new Error(`${label} has non-consecutive or misplaced IDAT chunks`);
+      if (!header || idatEnded)
+        throw new Error(`${label} has non-consecutive or misplaced IDAT chunks`);
       sawIdat = true;
       idatChunks.push(bytes.subarray(dataStart, dataEnd));
     } else {
@@ -501,7 +610,8 @@ function inspectPng(file, label) {
     offset = chunkEnd;
     if (sawIend) break;
   }
-  if (!header || !sawIdat || !sawIend || offset !== bytes.length) throw new Error(`${label} is missing required PNG chunks`);
+  if (!header || !sawIdat || !sawIend || offset !== bytes.length)
+    throw new Error(`${label} is missing required PNG chunks`);
   const channels = header.colorType === 6 ? 4 : 3;
   const expectedInflatedLength = header.height * (1 + header.width * channels);
   if (!Number.isSafeInteger(expectedInflatedLength) || expectedInflatedLength > 512 * 1024 * 1024) {
@@ -513,7 +623,8 @@ function inspectPng(file, label) {
   } catch (error) {
     throw new Error(`${label} has invalid PNG image data: ${error.message}`);
   }
-  if (inflated.length !== expectedInflatedLength) throw new Error(`${label} PNG image data length does not match IHDR`);
+  if (inflated.length !== expectedInflatedLength)
+    throw new Error(`${label} PNG image data length does not match IHDR`);
   const stride = 1 + header.width * channels;
   for (let row = 0; row < header.height; row += 1) {
     if (inflated[row * stride] > 4) throw new Error(`${label} has an invalid PNG row filter`);
@@ -552,12 +663,18 @@ function decodePngPixels(inflated, header, channels) {
       const raw = inflated[sourceOffset + column];
       const left = column >= channels ? decoded[targetOffset + column - channels] : 0;
       const above = row > 0 ? decoded[targetOffset - rowBytes + column] : 0;
-      const upperLeft = row > 0 && column >= channels ? decoded[targetOffset - rowBytes + column - channels] : 0;
-      const predictor = filter === 0 ? 0
-        : filter === 1 ? left
-          : filter === 2 ? above
-            : filter === 3 ? Math.floor((left + above) / 2)
-              : paeth(left, above, upperLeft);
+      const upperLeft =
+        row > 0 && column >= channels ? decoded[targetOffset - rowBytes + column - channels] : 0;
+      const predictor =
+        filter === 0
+          ? 0
+          : filter === 1
+            ? left
+            : filter === 2
+              ? above
+              : filter === 3
+                ? Math.floor((left + above) / 2)
+                : paeth(left, above, upperLeft);
       decoded[targetOffset + column] = (raw + predictor) & 0xff;
     }
   }
@@ -590,9 +707,16 @@ function pngCrc32(bytes) {
 function normalizeProofViewport(value, field) {
   if (typeof value === "string") {
     const match = value.match(/^(\d+)x(\d+)$/);
-    if (match && Number(match[1]) > 0 && Number(match[2]) > 0) return `${Number(match[1])}x${Number(match[2])}`;
+    if (match && Number(match[1]) > 0 && Number(match[2]) > 0)
+      return `${Number(match[1])}x${Number(match[2])}`;
   }
-  if (value && Number.isInteger(value.width) && Number.isInteger(value.height) && value.width > 0 && value.height > 0) {
+  if (
+    value &&
+    Number.isInteger(value.width) &&
+    Number.isInteger(value.height) &&
+    value.width > 0 &&
+    value.height > 0
+  ) {
     return `${value.width}x${value.height}`;
   }
   throw new Error(`${field} must be WIDTHxHEIGHT or {width,height}`);
@@ -607,17 +731,31 @@ function runStaticReview(targetReview) {
   });
   if (fs.existsSync(staticPath)) recordOwnedOutput(staticPath);
   if (result.status !== 0) {
-    addBlocker(targetReview, "static-detector", compactProcessError(result, `detector exited ${result.status}`), result.status === 2);
+    addBlocker(
+      targetReview,
+      "static-detector",
+      compactProcessError(result, `detector exited ${result.status}`),
+      result.status === 2,
+    );
     return;
   }
   try {
     targetReview.static = JSON.parse(fs.readFileSync(staticPath, "utf8"));
   } catch (error) {
-    addBlocker(targetReview, "static-detector", `Detector output could not be read: ${error.message}`);
+    addBlocker(
+      targetReview,
+      "static-detector",
+      `Detector output could not be read: ${error.message}`,
+    );
     return;
   }
   if (!Number.isFinite(targetReview.static.files) || targetReview.static.files <= 0) {
-    addBlocker(targetReview, "static-detector", "Static target contains zero supported UI source files.", true);
+    addBlocker(
+      targetReview,
+      "static-detector",
+      "Static target contains zero supported UI source files.",
+      true,
+    );
     targetReview.static = null;
     return;
   }
@@ -633,8 +771,17 @@ function runStaticReview(targetReview) {
 async function runRuntimeReview(targetReview) {
   const playwright = loadPlaywright();
   if (!playwright) {
-    const tempPackage = path.join(os.tmpdir(), "improve-ui-playwright", "node_modules", "playwright");
-    addBlocker(targetReview, "runtime-visual", `Playwright not found. Install it in the target project, set PLAYWRIGHT_PATH, or place the package at ${tempPackage}.`);
+    const tempPackage = path.join(
+      os.tmpdir(),
+      "improve-ui-playwright",
+      "node_modules",
+      "playwright",
+    );
+    addBlocker(
+      targetReview,
+      "runtime-visual",
+      `Playwright not found. Install it in the target project, set PLAYWRIGHT_PATH, or place the package at ${tempPackage}.`,
+    );
     return null;
   }
   fs.mkdirSync(screenshotsDir, { recursive: true });
@@ -663,7 +810,11 @@ async function runRuntimeReview(targetReview) {
       }
     }
   } finally {
-    await browser.close().catch((error) => addBlocker(targetReview, "runtime-close", `Browser close failed: ${error.message}`));
+    await browser
+      .close()
+      .catch((error) =>
+        addBlocker(targetReview, "runtime-close", `Browser close failed: ${error.message}`),
+      );
   }
 
   const runtimePath = path.join(outDir, "runtime-findings.json");
@@ -686,12 +837,18 @@ async function runRuntimeReview(targetReview) {
   targetReview.ledger.evidence.push({
     type: "runtime-visual",
     path: displayPath(runtimePath),
-    artifacts: results.flatMap((result) => Object.values(result.artifacts || {}).map((artifact) => artifact.path)),
+    artifacts: results.flatMap((result) =>
+      Object.values(result.artifacts || {}).map((artifact) => artifact.path),
+    ),
   });
   const failures = results.filter((result) => !result.ok);
   if (failures.length) {
     const phases = [...new Set(failures.map((result) => result.phase || "runtime"))].join(", ");
-    addBlocker(targetReview, "runtime-visual", `${failures.length} required runtime result(s) failed during ${phases}.`);
+    addBlocker(
+      targetReview,
+      "runtime-visual",
+      `${failures.length} required runtime result(s) failed during ${phases}.`,
+    );
   }
   return runtime;
 }
@@ -722,7 +879,11 @@ async function inspectViewport(browser, viewport, actionGroup) {
     try {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          window.__uiAudit.longTasks.push({ duration: entry.duration, name: entry.name, startTime: entry.startTime });
+          window.__uiAudit.longTasks.push({
+            duration: entry.duration,
+            name: entry.name,
+            startTime: entry.startTime,
+          });
         }
       }).observe({ type: "longtask", buffered: true });
     } catch {}
@@ -748,10 +909,16 @@ async function inspectViewport(browser, viewport, actionGroup) {
 
   let phase = "navigation";
   try {
-    const navigationResponse = await page.goto(options.url, { waitUntil: options.waitUntil, timeout: options.timeout });
-    const navigationStatus = typeof navigationResponse?.status === "function" ? navigationResponse.status() : null;
+    const navigationResponse = await page.goto(options.url, {
+      waitUntil: options.waitUntil,
+      timeout: options.timeout,
+    });
+    const navigationStatus =
+      typeof navigationResponse?.status === "function" ? navigationResponse.status() : null;
     if (Number.isInteger(navigationStatus) && navigationStatus >= 400) {
-      const error = new Error(`Main document responded with HTTP ${navigationStatus}: ${navigationResponse.url?.() || options.url}`);
+      const error = new Error(
+        `Main document responded with HTTP ${navigationStatus}: ${navigationResponse.url?.() || options.url}`,
+      );
       error.code = "MAIN_DOCUMENT_HTTP_ERROR";
       throw error;
     }
@@ -772,8 +939,18 @@ async function inspectViewport(browser, viewport, actionGroup) {
     await page.screenshot({ path: fullPageScreenshotPath, fullPage: true });
     recordOwnedOutput(fullPageScreenshotPath);
     const artifacts = {
-      viewport: describeRuntimeArtifact(viewportScreenshotPath, "viewport", actionGroup.name, viewport),
-      fullPage: describeRuntimeArtifact(fullPageScreenshotPath, "full-page", actionGroup.name, viewport),
+      viewport: describeRuntimeArtifact(
+        viewportScreenshotPath,
+        "viewport",
+        actionGroup.name,
+        viewport,
+      ),
+      fullPage: describeRuntimeArtifact(
+        fullPageScreenshotPath,
+        "full-page",
+        actionGroup.name,
+        viewport,
+      ),
     };
     phase = "measurement";
     const buttonAccessibility = await inspectButtonAccessibility(page);
@@ -783,7 +960,8 @@ async function inspectViewport(browser, viewport, actionGroup) {
         const match = String(value).match(/rgba?\(([^)]+)\)/i);
         if (!match) return null;
         const parts = match[1].split(",").map((part) => Number(part.trim()));
-        if (parts.length < 3 || parts.some((part, index) => index < 3 && !Number.isFinite(part))) return null;
+        if (parts.length < 3 || parts.some((part, index) => index < 3 && !Number.isFinite(part)))
+          return null;
         return {
           r: parts[0],
           g: parts[1],
@@ -804,7 +982,8 @@ async function inspectViewport(browser, viewport, actionGroup) {
         const normalized = value / 255;
         return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
       };
-      const luminance = (color) => 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+      const luminance = (color) =>
+        0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
       const contrast = (a, b) => {
         const la = luminance(a);
         const lb = luminance(b);
@@ -815,7 +994,13 @@ async function inspectViewport(browser, viewport, actionGroup) {
       const visible = (node) => {
         const rect = node.getBoundingClientRect();
         const style = getComputedStyle(node);
-        return rect.width > 1 && rect.height > 1 && style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0";
+        return (
+          rect.width > 1 &&
+          rect.height > 1 &&
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          style.opacity !== "0"
+        );
       };
       const backgroundFor = (node) => {
         let current = node;
@@ -829,12 +1014,13 @@ async function inspectViewport(browser, viewport, actionGroup) {
         for (const layer of layers.reverse()) color = layer.a >= 1 ? layer : blend(layer, color);
         return color;
       };
-      const directText = (node) => [...node.childNodes]
-        .filter((child) => child.nodeType === Node.TEXT_NODE)
-        .map((child) => child.textContent.trim())
-        .filter(Boolean)
-        .join(" ")
-        .trim();
+      const directText = (node) =>
+        [...node.childNodes]
+          .filter((child) => child.nodeType === Node.TEXT_NODE)
+          .map((child) => child.textContent.trim())
+          .filter(Boolean)
+          .join(" ")
+          .trim();
       const contrastIssues = [...document.querySelectorAll("body *")]
         .filter(visible)
         .map((node) => {
@@ -860,12 +1046,26 @@ async function inspectViewport(browser, viewport, actionGroup) {
         })
         .filter(Boolean)
         .slice(0, 12);
-      const interactive = [...document.querySelectorAll("button, a, input, select, textarea, [role='button'], [tabindex]:not([tabindex='-1'])")].filter(visible);
+      const interactive = [
+        ...document.querySelectorAll(
+          "button, a, input, select, textarea, [role='button'], [tabindex]:not([tabindex='-1'])",
+        ),
+      ].filter(visible);
       const smallHitAreas = interactive
         .map((node) => {
           const rect = node.getBoundingClientRect();
-          const name = node.getAttribute("aria-label") || node.textContent?.trim() || node.getAttribute("title") || node.getAttribute("name") || node.id || node.tagName.toLowerCase();
-          return { name: String(name).slice(0, 80), width: Math.round(rect.width), height: Math.round(rect.height) };
+          const name =
+            node.getAttribute("aria-label") ||
+            node.textContent?.trim() ||
+            node.getAttribute("title") ||
+            node.getAttribute("name") ||
+            node.id ||
+            node.tagName.toLowerCase();
+          return {
+            name: String(name).slice(0, 80),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          };
         })
         .filter((item) => item.width < 24 || item.height < 24)
         .slice(0, 12);
@@ -899,11 +1099,22 @@ async function inspectViewport(browser, viewport, actionGroup) {
             loading: img.getAttribute("loading"),
           };
         })
-        .filter((img) => !img.widthAttr || !img.heightAttr || img.alt === null || img.naturalWidth === 0)
+        .filter(
+          (img) => !img.widthAttr || !img.heightAttr || img.alt === null || img.naturalWidth === 0,
+        )
         .slice(0, 12);
       const labelFor = (node) => {
         const id = node.id ? `#${node.id}` : "";
-        const classes = typeof node.className === "string" ? node.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((name) => `.${name}`).join("") : "";
+        const classes =
+          typeof node.className === "string"
+            ? node.className
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((name) => `.${name}`)
+                .join("")
+            : "";
         return `${node.tagName.toLowerCase()}${id}${classes}`.slice(0, 120);
       };
       const styleRules = [];
@@ -914,26 +1125,52 @@ async function inspectViewport(browser, viewport, actionGroup) {
         }
       };
       for (const sheet of document.styleSheets) {
-        try { collectRules(sheet.cssRules); } catch {}
+        try {
+          collectRules(sheet.cssRules);
+        } catch {}
       }
-      const matchesScrollbarRule = (node) => styleRules.some((rule) => String(rule.selectorText).split(",").some((selector) => {
-        const base = selector.split("::")[0].trim();
-        const mentionsScrollbar = /::-(?:webkit-)?scrollbar/i.test(selector) || rule.style.getPropertyValue("scrollbar-width") || rule.style.getPropertyValue("scrollbar-color");
-        if (!mentionsScrollbar) return false;
-        try { return !base || base === "*" || node.matches(base); } catch { return false; }
-      }));
-      const scrollCandidates = [...new Set([document.scrollingElement, ...document.querySelectorAll("body *")].filter(Boolean))];
+      const matchesScrollbarRule = (node) =>
+        styleRules.some((rule) =>
+          String(rule.selectorText)
+            .split(",")
+            .some((selector) => {
+              const base = selector.split("::")[0].trim();
+              const mentionsScrollbar =
+                /::-(?:webkit-)?scrollbar/i.test(selector) ||
+                rule.style.getPropertyValue("scrollbar-width") ||
+                rule.style.getPropertyValue("scrollbar-color");
+              if (!mentionsScrollbar) return false;
+              try {
+                return !base || base === "*" || node.matches(base);
+              } catch {
+                return false;
+              }
+            }),
+        );
+      const scrollCandidates = [
+        ...new Set(
+          [document.scrollingElement, ...document.querySelectorAll("body *")].filter(Boolean),
+        ),
+      ];
       const nativeScrollbarRisks = scrollCandidates
         .filter((node) => {
           const style = getComputedStyle(node);
-          const rootScrollable = node === document.scrollingElement && (document.documentElement.scrollHeight > window.innerHeight + 1 || document.documentElement.scrollWidth > window.innerWidth + 1);
-          const y = node.scrollHeight > node.clientHeight + 1 && ["auto", "scroll"].includes(style.overflowY);
-          const x = node.scrollWidth > node.clientWidth + 1 && ["auto", "scroll"].includes(style.overflowX);
+          const rootScrollable =
+            node === document.scrollingElement &&
+            (document.documentElement.scrollHeight > window.innerHeight + 1 ||
+              document.documentElement.scrollWidth > window.innerWidth + 1);
+          const y =
+            node.scrollHeight > node.clientHeight + 1 &&
+            ["auto", "scroll"].includes(style.overflowY);
+          const x =
+            node.scrollWidth > node.clientWidth + 1 && ["auto", "scroll"].includes(style.overflowX);
           return visible(node) && (rootScrollable || y || x);
         })
         .filter((node) => {
           const style = getComputedStyle(node);
-          const standardCustom = (style.scrollbarWidth && style.scrollbarWidth !== "auto") || (style.scrollbarColor && style.scrollbarColor !== "auto");
+          const standardCustom =
+            (style.scrollbarWidth && style.scrollbarWidth !== "auto") ||
+            (style.scrollbarColor && style.scrollbarColor !== "auto");
           return !standardCustom && !matchesScrollbarRule(node);
         })
         .slice(0, 12)
@@ -952,7 +1189,8 @@ async function inspectViewport(browser, viewport, actionGroup) {
           if (!textNode.textContent.trim() || textNode.parentElement?.closest("svg")) continue;
           const range = document.createRange();
           range.selectNodeContents(textNode);
-          for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
+          for (const rect of range.getClientRects())
+            if (rect.width > 0 && rect.height > 0) rects.push(rect);
         }
         if (!rects.length) return null;
         return {
@@ -960,7 +1198,9 @@ async function inspectViewport(browser, viewport, actionGroup) {
           bottom: Math.max(...rects.map((rect) => rect.bottom)),
         };
       };
-      const iconAlignmentIssues = [...document.querySelectorAll("button, a, [role='button'], [role='menuitem']")]
+      const iconAlignmentIssues = [
+        ...document.querySelectorAll("button, a, [role='button'], [role='menuitem']"),
+      ]
         .filter(visible)
         .map((control) => {
           const icon = control.querySelector("svg, [data-icon], img.icon");
@@ -969,20 +1209,35 @@ async function inspectViewport(browser, viewport, actionGroup) {
           const iconBox = icon.getBoundingClientRect();
           if (iconBox.width > 64 || iconBox.height > 64) return null;
           const delta = Math.abs((iconBox.top + iconBox.bottom) / 2 - (text.top + text.bottom) / 2);
-          return delta > 4 ? { control: labelFor(control), deltaY: Number(delta.toFixed(2)), iconSize: `${Math.round(iconBox.width)}x${Math.round(iconBox.height)}` } : null;
+          return delta > 4
+            ? {
+                control: labelFor(control),
+                deltaY: Number(delta.toFixed(2)),
+                iconSize: `${Math.round(iconBox.width)}x${Math.round(iconBox.height)}`,
+              }
+            : null;
         })
         .filter(Boolean)
         .slice(0, 12);
-      const repeatedSpacingIssues = [...document.querySelectorAll("ul, ol, [role='list'], [data-ui-list]")]
+      const repeatedSpacingIssues = [
+        ...document.querySelectorAll("ul, ol, [role='list'], [data-ui-list]"),
+      ]
         .filter(visible)
         .map((container) => {
           const items = [...container.children].filter(visible);
           if (items.length < 3) return null;
-          const boxes = items.map((item) => item.getBoundingClientRect()).sort((a, b) => a.top - b.top);
-          if (boxes.some((box, index) => index > 0 && box.top < boxes[index - 1].bottom - 1)) return null;
-          const gaps = boxes.slice(1).map((box, index) => Number((box.top - boxes[index].bottom).toFixed(2)));
+          const boxes = items
+            .map((item) => item.getBoundingClientRect())
+            .sort((a, b) => a.top - b.top);
+          if (boxes.some((box, index) => index > 0 && box.top < boxes[index - 1].bottom - 1))
+            return null;
+          const gaps = boxes
+            .slice(1)
+            .map((box, index) => Number((box.top - boxes[index].bottom).toFixed(2)));
           const spread = Math.max(...gaps) - Math.min(...gaps);
-          return spread > 3 ? { container: labelFor(container), gaps, spread: Number(spread.toFixed(2)) } : null;
+          return spread > 3
+            ? { container: labelFor(container), gaps, spread: Number(spread.toFixed(2)) }
+            : null;
         })
         .filter(Boolean)
         .slice(0, 12);
@@ -990,7 +1245,11 @@ async function inspectViewport(browser, viewport, actionGroup) {
         .filter(visible)
         .filter((node) => {
           const style = getComputedStyle(node);
-          return /gradient\(/i.test(style.backgroundImage) || style.backgroundClip === "text" || style.webkitBackgroundClip === "text";
+          return (
+            /gradient\(/i.test(style.backgroundImage) ||
+            style.backgroundClip === "text" ||
+            style.webkitBackgroundClip === "text"
+          );
         })
         .slice(0, 20)
         .map((node) => labelFor(node));
@@ -999,23 +1258,34 @@ async function inspectViewport(browser, viewport, actionGroup) {
       const isInViewport = (node) => {
         if (!node || typeof node.getBoundingClientRect !== "function") return true;
         const rect = node.getBoundingClientRect();
-        return rect.bottom > 0 && rect.top < viewportHeight && rect.right > 0 && rect.left < viewportWidth;
+        return (
+          rect.bottom > 0 &&
+          rect.top < viewportHeight &&
+          rect.right > 0 &&
+          rect.left < viewportWidth
+        );
       };
-      const animations = document.getAnimations ? document.getAnimations().map((animation) => {
-        const target = animation.effect && animation.effect.target ? animation.effect.target : null;
-        const rect = target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
-        return {
-          name: animation.animationName || "",
-          playState: animation.playState,
-          visible: target ? isInViewport(target) : true,
-          tag: target && target.tagName ? target.tagName.toLowerCase() : "",
-          classes: target && target.className ? String(target.className).slice(0, 140) : "",
-          top: rect ? Math.round(rect.top) : null,
-          bottom: rect ? Math.round(rect.bottom) : null,
-        };
-      }) : [];
+      const animations = document.getAnimations
+        ? document.getAnimations().map((animation) => {
+            const target =
+              animation.effect && animation.effect.target ? animation.effect.target : null;
+            const rect =
+              target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+            return {
+              name: animation.animationName || "",
+              playState: animation.playState,
+              visible: target ? isInViewport(target) : true,
+              tag: target && target.tagName ? target.tagName.toLowerCase() : "",
+              classes: target && target.className ? String(target.className).slice(0, 140) : "",
+              top: rect ? Math.round(rect.top) : null,
+              bottom: rect ? Math.round(rect.bottom) : null,
+            };
+          })
+        : [];
       const runningAnimations = animations.filter((animation) => animation.playState === "running");
-      const offscreenRunningAnimations = runningAnimations.filter((animation) => !animation.visible);
+      const offscreenRunningAnimations = runningAnimations.filter(
+        (animation) => !animation.visible,
+      );
       const canvasDetails = [...document.querySelectorAll("canvas")].map((canvas) => {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -1027,14 +1297,17 @@ async function inspectViewport(browser, viewport, actionGroup) {
           top: Math.round(rect.top),
           bottom: Math.round(rect.bottom),
           visible: isInViewport(canvas),
-          animationActive: canvas.dataset.animationActive || canvas.dataset.active || canvas.dataset.running || "",
+          animationActive:
+            canvas.dataset.animationActive || canvas.dataset.active || canvas.dataset.running || "",
         };
       });
       const frames = window.__uiAudit?.frames || [];
       const sorted = [...frames].sort((a, b) => a - b);
       const p95 = sorted.length ? sorted[Math.floor(sorted.length * 0.95)] : 0;
       const max = sorted.length ? sorted[sorted.length - 1] : 0;
-      const layoutShifts = (window.__uiAudit?.layoutShifts || []).filter((entry) => !entry.hadRecentInput);
+      const layoutShifts = (window.__uiAudit?.layoutShifts || []).filter(
+        (entry) => !entry.hadRecentInput,
+      );
       const cls = layoutShifts.reduce((sum, entry) => sum + entry.value, 0);
       return {
         title: document.title,
@@ -1083,7 +1356,14 @@ async function inspectViewport(browser, viewport, actionGroup) {
       requestFailures,
       badResponses,
       metrics,
-      findings: runtimeFindings(viewport, actionGroup.name, metrics, consoleErrors, requestFailures, badResponses),
+      findings: runtimeFindings(
+        viewport,
+        actionGroup.name,
+        metrics,
+        consoleErrors,
+        requestFailures,
+        badResponses,
+      ),
     };
   } catch (error) {
     const suffix = `${safeFilePart(actionGroup.name)}-${viewport.width}x${viewport.height}-error`;
@@ -1093,7 +1373,9 @@ async function inspectViewport(browser, viewport, actionGroup) {
     let errorArtifacts = {};
     if (fs.existsSync(screenshotPath)) {
       try {
-        errorArtifacts = { error: describeRuntimeArtifact(screenshotPath, "error", actionGroup.name, viewport) };
+        errorArtifacts = {
+          error: describeRuntimeArtifact(screenshotPath, "error", actionGroup.name, viewport),
+        };
       } catch {}
     }
     return {
@@ -1109,14 +1391,18 @@ async function inspectViewport(browser, viewport, actionGroup) {
       metrics: null,
       findings: [
         {
-          id: error.code === "MAIN_DOCUMENT_HTTP_ERROR" ? "main-document-http-error" : "runtime-audit-error",
+          id:
+            error.code === "MAIN_DOCUMENT_HTTP_ERROR"
+              ? "main-document-http-error"
+              : "runtime-audit-error",
           category: "runtime",
           severity: "P1",
           classification: "objective",
           confidence: "high",
-          message: error.code === "MAIN_DOCUMENT_HTTP_ERROR"
-            ? error.message
-            : `Runtime audit failed during ${phase}: ${error.message}`,
+          message:
+            error.code === "MAIN_DOCUMENT_HTTP_ERROR"
+              ? error.message
+              : `Runtime audit failed during ${phase}: ${error.message}`,
           file: `${options.url} @ ${viewport.width}x${viewport.height} ${actionGroup.name}`,
           line: 0,
           snippet: error.message,
@@ -1138,11 +1424,10 @@ async function inspectButtonAccessibility(page) {
   try {
     session = await context.newCDPSession(page);
     const tree = await session.send("Accessibility.getFullAXTree");
-    const unnamedButtons = (tree.nodes || []).filter((node) => (
-      !node.ignored
-      && node.role?.value === "button"
-      && !String(node.name?.value || "").trim()
-    )).length;
+    const unnamedButtons = (tree.nodes || []).filter(
+      (node) =>
+        !node.ignored && node.role?.value === "button" && !String(node.name?.value || "").trim(),
+    ).length;
     return { exact: true, unnamedButtons, source: "chromium-accessibility-tree" };
   } catch {
     return { exact: false, unnamedButtons: 0, source: "unavailable" };
@@ -1182,7 +1467,13 @@ function runtimeFailureResult(viewport, state, phase, error) {
 function describeRuntimeArtifact(file, kind, state, viewport) {
   const image = inspectPng(file, `runtime ${kind} artifact`);
   if (["viewport", "full-page"].includes(kind)) {
-    validateProofPixelContract(image, `${viewport.width}x${viewport.height}`, kind, options.deviceScaleFactor, "runtime");
+    validateProofPixelContract(
+      image,
+      `${viewport.width}x${viewport.height}`,
+      kind,
+      options.deviceScaleFactor,
+      "runtime",
+    );
   }
   return {
     kind,
@@ -1202,37 +1493,244 @@ function describeRuntimeArtifact(file, kind, state, viewport) {
 function runtimeFindings(viewport, state, metrics, consoleErrors, requestFailures, badResponses) {
   const file = `${options.url} @ ${viewport.width}x${viewport.height} ${state}`;
   const findings = [];
-  const push = (id, severity, category, message, snippet, classification = "advisory", confidence = "medium") => {
-    findings.push({ id, severity, category, classification, confidence, message, file, line: 0, snippet: String(snippet).slice(0, 180) });
+  const push = (
+    id,
+    severity,
+    category,
+    message,
+    snippet,
+    classification = "advisory",
+    confidence = "medium",
+  ) => {
+    findings.push({
+      id,
+      severity,
+      category,
+      classification,
+      confidence,
+      message,
+      file,
+      line: 0,
+      snippet: String(snippet).slice(0, 180),
+    });
   };
 
-  if (consoleErrors.length) push("console-errors", "P2", "runtime", "Console errors appeared; triage whether they affect the audited state.", consoleErrors[0], "advisory", "medium");
-  if (requestFailures.length) push("request-failures", "P2", "runtime", "Network requests failed; triage expected, third-party, and user-visible failures.", requestFailures[0], "advisory", "medium");
-  if (badResponses.length) push("bad-http-responses", "P2", "runtime", "HTTP error responses appeared; confirm whether they affect the audited state.", badResponses[0], "advisory", "medium");
-  if (metrics.horizontalOverflow) push("horizontal-overflow", "P2", "resilience", "Viewport has horizontal overflow; confirm whether it is an intentional scroll region.", `scrollWidth ${metrics.scrollWidth} > innerWidth ${metrics.width}`, "advisory", "medium");
-  if (metrics.contrastIssues.length) push("low-contrast-text-lead", "P2", "accessibility", "The simple color sampler found potential low contrast; verify with a standards-aware tool and rendered context.", JSON.stringify(metrics.contrastIssues[0]), "advisory", "low");
+  if (consoleErrors.length)
+    push(
+      "console-errors",
+      "P2",
+      "runtime",
+      "Console errors appeared; triage whether they affect the audited state.",
+      consoleErrors[0],
+      "advisory",
+      "medium",
+    );
+  if (requestFailures.length)
+    push(
+      "request-failures",
+      "P2",
+      "runtime",
+      "Network requests failed; triage expected, third-party, and user-visible failures.",
+      requestFailures[0],
+      "advisory",
+      "medium",
+    );
+  if (badResponses.length)
+    push(
+      "bad-http-responses",
+      "P2",
+      "runtime",
+      "HTTP error responses appeared; confirm whether they affect the audited state.",
+      badResponses[0],
+      "advisory",
+      "medium",
+    );
+  if (metrics.horizontalOverflow)
+    push(
+      "horizontal-overflow",
+      "P2",
+      "resilience",
+      "Viewport has horizontal overflow; confirm whether it is an intentional scroll region.",
+      `scrollWidth ${metrics.scrollWidth} > innerWidth ${metrics.width}`,
+      "advisory",
+      "medium",
+    );
+  if (metrics.contrastIssues.length)
+    push(
+      "low-contrast-text-lead",
+      "P2",
+      "accessibility",
+      "The simple color sampler found potential low contrast; verify with a standards-aware tool and rendered context.",
+      JSON.stringify(metrics.contrastIssues[0]),
+      "advisory",
+      "low",
+    );
   if (metrics.unnamedButtonsExact && metrics.unnamedButtons) {
-    push("unnamed-buttons", "P1", "accessibility", "Visible buttons without accessible names in Chromium's accessibility tree.", `${metrics.unnamedButtons} unnamed button(s)`, "objective", "high");
+    push(
+      "unnamed-buttons",
+      "P1",
+      "accessibility",
+      "Visible buttons without accessible names in Chromium's accessibility tree.",
+      `${metrics.unnamedButtons} unnamed button(s)`,
+      "objective",
+      "high",
+    );
   }
-  if (metrics.smallHitAreas.length) push("small-hit-area", "P2", "accessibility", "Visible controls are below the 24px WCAG size lead; verify spacing exceptions and product touch requirements (44px is enhanced/preference, not this gate).", JSON.stringify(metrics.smallHitAreas[0]), "advisory", "medium");
-  if (metrics.clippedText.length) push("clipped-text", "P2", "resilience", "Text may be clipped or horizontally overflowing; inspect whether truncation is intentional and recoverable.", JSON.stringify(metrics.clippedText[0]), "advisory", "medium");
-  if (metrics.nativeScrollbarRisks?.length) push("native-scrollbar-runtime", "P2", "quality", "A rendered scroll region uses a native scrollbar; inspect its fit, visibility and behavior. Native treatment alone is not a defect.", JSON.stringify(metrics.nativeScrollbarRisks[0]), "advisory", "medium");
-  if (metrics.iconAlignmentIssues?.length) push("icon-text-misalignment", "P2", "quality", "A rendered control icon is vertically misaligned with its text; confirm the detail crop and repair the shared control/icon primitive.", JSON.stringify(metrics.iconAlignmentIssues[0]), "advisory", "medium");
-  if (metrics.repeatedSpacingIssues?.length) push("inconsistent-repeated-spacing", "P2", "quality", "A repeated rendered list has materially inconsistent sibling gaps; confirm intentional grouping or repair the spacing source.", JSON.stringify(metrics.repeatedSpacingIssues[0]), "advisory", "medium");
-  if (metrics.gradientSurfaces?.length) push("gradient-finish-review", "P3", "quality", "Rendered gradients are present. Inspect their role, stops, contrast, banding, clipping, and fallback; their presence alone is not a failure.", JSON.stringify(metrics.gradientSurfaces.slice(0, 3)), "advisory", "low");
+  if (metrics.smallHitAreas.length)
+    push(
+      "small-hit-area",
+      "P2",
+      "accessibility",
+      "Visible controls are below the 24px WCAG size lead; verify spacing exceptions and product touch requirements (44px is enhanced/preference, not this gate).",
+      JSON.stringify(metrics.smallHitAreas[0]),
+      "advisory",
+      "medium",
+    );
+  if (metrics.clippedText.length)
+    push(
+      "clipped-text",
+      "P2",
+      "resilience",
+      "Text may be clipped or horizontally overflowing; inspect whether truncation is intentional and recoverable.",
+      JSON.stringify(metrics.clippedText[0]),
+      "advisory",
+      "medium",
+    );
+  if (metrics.nativeScrollbarRisks?.length)
+    push(
+      "native-scrollbar-runtime",
+      "P2",
+      "quality",
+      "A rendered scroll region uses a native scrollbar; inspect its fit, visibility and behavior. Native treatment alone is not a defect.",
+      JSON.stringify(metrics.nativeScrollbarRisks[0]),
+      "advisory",
+      "medium",
+    );
+  if (metrics.iconAlignmentIssues?.length)
+    push(
+      "icon-text-misalignment",
+      "P2",
+      "quality",
+      "A rendered control icon is vertically misaligned with its text; confirm the detail crop and repair the shared control/icon primitive.",
+      JSON.stringify(metrics.iconAlignmentIssues[0]),
+      "advisory",
+      "medium",
+    );
+  if (metrics.repeatedSpacingIssues?.length)
+    push(
+      "inconsistent-repeated-spacing",
+      "P2",
+      "quality",
+      "A repeated rendered list has materially inconsistent sibling gaps; confirm intentional grouping or repair the spacing source.",
+      JSON.stringify(metrics.repeatedSpacingIssues[0]),
+      "advisory",
+      "medium",
+    );
+  if (metrics.gradientSurfaces?.length)
+    push(
+      "gradient-finish-review",
+      "P3",
+      "quality",
+      "Rendered gradients are present. Inspect their role, stops, contrast, banding, clipping, and fallback; their presence alone is not a failure.",
+      JSON.stringify(metrics.gradientSurfaces.slice(0, 3)),
+      "advisory",
+      "low",
+    );
   const missingAlt = metrics.imageIssues.find((image) => image.alt === null);
   const brokenImage = metrics.imageIssues.find((image) => image.naturalWidth === 0);
-  const missingDimensions = metrics.imageIssues.find((image) => !image.widthAttr || !image.heightAttr);
-  if (missingAlt) push("runtime-missing-img-alt", "P1", "accessibility", "A visible image is missing the alt attribute; use meaningful text or alt=\"\" for decoration.", JSON.stringify(missingAlt), "objective", "high");
-  if (brokenImage) push("runtime-broken-image", "P1", "runtime", "A visible image did not decode to a natural size.", JSON.stringify(brokenImage), "objective", "high");
-  if (missingDimensions) push("runtime-missing-img-dimensions", "P2", "performance", "A visible image lacks intrinsic width/height attributes; verify that layout space is reserved by an equivalent mechanism.", JSON.stringify(missingDimensions), "advisory", "medium");
-  if (metrics.animationAudit?.offscreenRunningCount) push("offscreen-running-animation", "P2", "performance", "Animations are running outside the viewport; pause offscreen decorative motion.", JSON.stringify(metrics.animationAudit.offscreenRunning[0]));
-  const activeOffscreenCanvas = (metrics.canvasDetails || []).find((canvas) => !canvas.visible && /^(true|1|running|active)$/i.test(String(canvas.animationActive || "")));
-  if (activeOffscreenCanvas) push("offscreen-active-canvas", "P2", "performance", "Canvas/WebGL region is marked active outside the viewport; pause or lower work offscreen.", JSON.stringify(activeOffscreenCanvas));
-  if (metrics.longTasks.length) push("long-task-diagnostic", "P2", "performance", "Long tasks occurred in this lab sample; measure the named interaction against an explicit budget.", `${metrics.longTasks.length} long task(s)`, "advisory", "medium");
-  if (metrics.frameStats.p95 > 20) push("frame-p95-budget", "P2", "performance", "Frame p95 exceeds the generic 20ms diagnostic threshold; compare with a declared interaction budget.", `${metrics.frameStats.p95}ms`, "advisory", "medium");
-  if (metrics.frameStats.max > 50) push("frame-max-budget", "P2", "performance", "Frame max exceeds the generic 50ms diagnostic threshold; compare with a declared interaction budget.", `${metrics.frameStats.max}ms`, "advisory", "medium");
-  if (metrics.cls > 0) push("layout-shift-diagnostic", "P2", "performance", "Layout shift was sampled; calculate session-window CLS and compare with an explicit budget before gating.", `sampled shift ${metrics.cls.toFixed(4)}`, "advisory", "medium");
+  const missingDimensions = metrics.imageIssues.find(
+    (image) => !image.widthAttr || !image.heightAttr,
+  );
+  if (missingAlt)
+    push(
+      "runtime-missing-img-alt",
+      "P1",
+      "accessibility",
+      'A visible image is missing the alt attribute; use meaningful text or alt="" for decoration.',
+      JSON.stringify(missingAlt),
+      "objective",
+      "high",
+    );
+  if (brokenImage)
+    push(
+      "runtime-broken-image",
+      "P1",
+      "runtime",
+      "A visible image did not decode to a natural size.",
+      JSON.stringify(brokenImage),
+      "objective",
+      "high",
+    );
+  if (missingDimensions)
+    push(
+      "runtime-missing-img-dimensions",
+      "P2",
+      "performance",
+      "A visible image lacks intrinsic width/height attributes; verify that layout space is reserved by an equivalent mechanism.",
+      JSON.stringify(missingDimensions),
+      "advisory",
+      "medium",
+    );
+  if (metrics.animationAudit?.offscreenRunningCount)
+    push(
+      "offscreen-running-animation",
+      "P2",
+      "performance",
+      "Animations are running outside the viewport; pause offscreen decorative motion.",
+      JSON.stringify(metrics.animationAudit.offscreenRunning[0]),
+    );
+  const activeOffscreenCanvas = (metrics.canvasDetails || []).find(
+    (canvas) =>
+      !canvas.visible && /^(true|1|running|active)$/i.test(String(canvas.animationActive || "")),
+  );
+  if (activeOffscreenCanvas)
+    push(
+      "offscreen-active-canvas",
+      "P2",
+      "performance",
+      "Canvas/WebGL region is marked active outside the viewport; pause or lower work offscreen.",
+      JSON.stringify(activeOffscreenCanvas),
+    );
+  if (metrics.longTasks.length)
+    push(
+      "long-task-diagnostic",
+      "P2",
+      "performance",
+      "Long tasks occurred in this lab sample; measure the named interaction against an explicit budget.",
+      `${metrics.longTasks.length} long task(s)`,
+      "advisory",
+      "medium",
+    );
+  if (metrics.frameStats.p95 > 20)
+    push(
+      "frame-p95-budget",
+      "P2",
+      "performance",
+      "Frame p95 exceeds the generic 20ms diagnostic threshold; compare with a declared interaction budget.",
+      `${metrics.frameStats.p95}ms`,
+      "advisory",
+      "medium",
+    );
+  if (metrics.frameStats.max > 50)
+    push(
+      "frame-max-budget",
+      "P2",
+      "performance",
+      "Frame max exceeds the generic 50ms diagnostic threshold; compare with a declared interaction budget.",
+      `${metrics.frameStats.max}ms`,
+      "advisory",
+      "medium",
+    );
+  if (metrics.cls > 0)
+    push(
+      "layout-shift-diagnostic",
+      "P2",
+      "performance",
+      "Layout shift was sampled; calculate session-window CLS and compare with an explicit budget before gating.",
+      `sampled shift ${metrics.cls.toFixed(4)}`,
+      "advisory",
+      "medium",
+    );
 
   return findings;
 }
@@ -1242,7 +1740,8 @@ async function applyAction(page, action) {
   if (action.type === "click") await page.click(action.selector, { timeout });
   else if (action.type === "hover") await page.hover(action.selector, { timeout });
   else if (action.type === "type") await page.fill(action.selector, action.value, { timeout });
-  else if (action.type === "press") await page.press(action.selector ?? "body", action.key, { timeout });
+  else if (action.type === "press")
+    await page.press(action.selector ?? "body", action.key, { timeout });
   else if (action.type === "scroll") await page.mouse.wheel(action.x ?? 0, action.y ?? 600);
   else if (action.type === "wait") await page.waitForTimeout(action.ms ?? 250);
   else throw new Error(`Unsupported action type: ${action.type}`);
@@ -1259,7 +1758,7 @@ async function applyAssertion(page, assertion) {
     return;
   }
   if (assertion.type === "text") {
-    const actual = String(await page.locator(assertion.selector).textContent({ timeout }) || "");
+    const actual = String((await page.locator(assertion.selector).textContent({ timeout })) || "");
     assertValue(actual, assertion, "text");
     return;
   }
@@ -1269,12 +1768,17 @@ async function applyAssertion(page, assertion) {
   }
   if (assertion.type === "attribute") {
     if (!assertion.name) throw new Error("attribute assertion requires name");
-    const actual = String(await page.locator(assertion.selector).getAttribute(assertion.name, { timeout }) ?? "");
+    const actual = String(
+      (await page.locator(assertion.selector).getAttribute(assertion.name, { timeout })) ?? "",
+    );
     assertValue(actual, assertion, `attribute ${assertion.name}`);
     return;
   }
   if (assertion.type === "focused") {
-    const focused = await page.evaluate((selector) => document.activeElement?.matches(selector) === true, assertion.selector);
+    const focused = await page.evaluate(
+      (selector) => document.activeElement?.matches(selector) === true,
+      assertion.selector,
+    );
     if (!focused) throw new Error(`Expected ${assertion.selector} to be focused`);
     return;
   }
@@ -1290,14 +1794,19 @@ async function applyAssertion(page, assertion) {
 
 function assertValue(actual, assertion, label) {
   if (Object.hasOwn(assertion, "equals") && actual !== String(assertion.equals)) {
-    throw new Error(`Expected ${label} to equal ${JSON.stringify(String(assertion.equals))}, got ${JSON.stringify(actual)}`);
+    throw new Error(
+      `Expected ${label} to equal ${JSON.stringify(String(assertion.equals))}, got ${JSON.stringify(actual)}`,
+    );
   }
   if (Object.hasOwn(assertion, "contains") && !actual.includes(String(assertion.contains))) {
-    throw new Error(`Expected ${label} to contain ${JSON.stringify(String(assertion.contains))}, got ${JSON.stringify(actual)}`);
+    throw new Error(
+      `Expected ${label} to contain ${JSON.stringify(String(assertion.contains))}, got ${JSON.stringify(actual)}`,
+    );
   }
   if (Object.hasOwn(assertion, "matches")) {
     const expression = new RegExp(String(assertion.matches), assertion.flags || "");
-    if (!expression.test(actual)) throw new Error(`Expected ${label} to match ${expression}, got ${JSON.stringify(actual)}`);
+    if (!expression.test(actual))
+      throw new Error(`Expected ${label} to match ${expression}, got ${JSON.stringify(actual)}`);
   }
   if (!["equals", "contains", "matches"].some((key) => Object.hasOwn(assertion, key))) {
     throw new Error(`${label} assertion requires equals, contains, or matches`);
@@ -1315,7 +1824,8 @@ function refreshReviewDerivedState(targetReview) {
 function collectFindings(targetReview) {
   const findings = [];
   if (targetReview.static?.findings) findings.push(...targetReview.static.findings);
-  for (const result of targetReview.runtime?.results || []) findings.push(...(result.findings || []));
+  for (const result of targetReview.runtime?.results || [])
+    findings.push(...(result.findings || []));
   return findings.sort(
     (a, b) =>
       severityRank[a.severity] - severityRank[b.severity] ||
@@ -1327,7 +1837,12 @@ function collectFindings(targetReview) {
 function evaluateEvidenceCoverage(targetReview) {
   const staticCoverage = options.path
     ? targetReview.static
-      ? { status: "captured", required: true, files: targetReview.static.files, artifact: evidencePath(targetReview, "static-detector") }
+      ? {
+          status: "captured",
+          required: true,
+          files: targetReview.static.files,
+          artifact: evidencePath(targetReview, "static-detector"),
+        }
       : { status: "blocked", required: true, files: 0, artifact: null }
     : { status: "not-requested", required: false, files: 0, artifact: null };
 
@@ -1335,14 +1850,21 @@ function evaluateEvidenceCoverage(targetReview) {
   const expectedResults = options.url ? options.actionGroups.length * options.viewports.length : 0;
   const runtimeResults = targetReview.runtime?.results || [];
   const validResults = runtimeResults.filter(runtimeResultHasRequiredEvidence);
-  const runtimeCaptured = runtimeRequested && expectedResults > 0 && runtimeResults.length === expectedResults && validResults.length === expectedResults;
+  const runtimeCaptured =
+    runtimeRequested &&
+    expectedResults > 0 &&
+    runtimeResults.length === expectedResults &&
+    validResults.length === expectedResults;
   const runtimeCoverage = runtimeRequested
     ? {
         status: runtimeCaptured ? "captured" : "blocked",
         required: true,
         expectedResults,
         passedResults: validResults.length,
-        failedResults: Math.max(expectedResults - validResults.length, runtimeResults.filter((result) => !result.ok).length),
+        failedResults: Math.max(
+          expectedResults - validResults.length,
+          runtimeResults.filter((result) => !result.ok).length,
+        ),
         artifact: evidencePath(targetReview, "runtime-visual"),
         results: runtimeResults.map((result) => {
           const group = options.actionGroups.find((candidate) => candidate.name === result.state);
@@ -1366,7 +1888,15 @@ function evaluateEvidenceCoverage(targetReview) {
           };
         }),
       }
-    : { status: "not-requested", required: false, expectedResults: 0, passedResults: 0, failedResults: 0, artifact: null, results: [] };
+    : {
+        status: "not-requested",
+        required: false,
+        expectedResults: 0,
+        passedResults: 0,
+        failedResults: 0,
+        artifact: null,
+        results: [],
+      };
 
   const proofRequested = Boolean(options.proofManifest || options.requireChangeProof);
   const proofCoverage = proofRequested
@@ -1379,7 +1909,15 @@ function evaluateEvidenceCoverage(targetReview) {
         kind: targetReview.proof?.before.kind || null,
         deviceScaleFactor: targetReview.proof?.before.deviceScaleFactor || null,
       }
-    : { status: "not-requested", required: false, manifest: null, state: null, viewport: null, kind: null, deviceScaleFactor: null };
+    : {
+        status: "not-requested",
+        required: false,
+        manifest: null,
+        state: null,
+        viewport: null,
+        kind: null,
+        deviceScaleFactor: null,
+      };
 
   const asyncCoverage = evaluateAsyncStateCoverage(targetReview);
   return {
@@ -1391,7 +1929,15 @@ function evaluateEvidenceCoverage(targetReview) {
 }
 
 function evaluateAsyncStateCoverage(targetReview) {
-  if (!options.asyncUi) return { status: "not-requested", required: false, expected: [], covered: [], missing: [], invalid: [] };
+  if (!options.asyncUi)
+    return {
+      status: "not-requested",
+      required: false,
+      expected: [],
+      covered: [],
+      missing: [],
+      invalid: [],
+    };
   const covered = [];
   const missing = [];
   const invalid = [];
@@ -1399,10 +1945,12 @@ function evaluateAsyncStateCoverage(targetReview) {
   for (const state of asyncStateNames) {
     const group = options.actionGroups.find((candidate) => candidate.name === state);
     if (!group) continue;
-    const signature = hashText(stableStringify({
-      actions: group.actions.map(sanitizeAction),
-      assertions: group.assertions.map(sanitizeAssertion),
-    }));
+    const signature = hashText(
+      stableStringify({
+        actions: group.actions.map(sanitizeAction),
+        assertions: group.assertions.map(sanitizeAssertion),
+      }),
+    );
     const states = signatureStates.get(signature) || [];
     states.push(state);
     signatureStates.set(signature, states);
@@ -1418,10 +1966,16 @@ function evaluateAsyncStateCoverage(targetReview) {
     if (!group.actions.length) reasons.push("no action");
     if (!group.assertions.length) reasons.push("no assertion");
     const duplicateStates = signatureStates.get(group.stateEvidenceSignature) || [];
-    if (duplicateStates.length > 1) reasons.push(`duplicate action/assertion signature with ${duplicateStates.filter((name) => name !== state).join(", ")}`);
-    const results = (targetReview.runtime?.results || []).filter((result) => result.state === state);
+    if (duplicateStates.length > 1)
+      reasons.push(
+        `duplicate action/assertion signature with ${duplicateStates.filter((name) => name !== state).join(", ")}`,
+      );
+    const results = (targetReview.runtime?.results || []).filter(
+      (result) => result.state === state,
+    );
     if (results.length !== options.viewports.length) reasons.push("runtime result missing");
-    if (results.some((result) => !runtimeResultHasRequiredEvidence(result))) reasons.push("assertion or artifact failed");
+    if (results.some((result) => !runtimeResultHasRequiredEvidence(result)))
+      reasons.push("assertion or artifact failed");
     if (reasons.length) invalid.push({ state, reasons });
     else covered.push(state);
   }
@@ -1441,7 +1995,10 @@ function runtimeResultHasRequiredEvidence(result) {
   if (options.strict && !group?.assertions.length) return false;
   const viewport = result.artifacts?.viewport;
   const fullPage = result.artifacts?.fullPage;
-  return runtimeArtifactValid(viewport, "viewport", result) && runtimeArtifactValid(fullPage, "full-page", result);
+  return (
+    runtimeArtifactValid(viewport, "viewport", result) &&
+    runtimeArtifactValid(fullPage, "full-page", result)
+  );
 }
 
 function runtimeArtifactValid(artifact, kind, result) {
@@ -1452,20 +2009,30 @@ function runtimeArtifactValid(artifact, kind, result) {
   if (!fs.existsSync(artifactPath)) return false;
   try {
     const image = inspectPng(artifactPath, `runtime ${kind} artifact`);
-    validateProofPixelContract(image, artifact.viewport, kind, artifact.deviceScaleFactor, "runtime");
-    return hashText(image.bytes) === artifact.sha256
-      && image.pixelSha256 === artifact.pixelSha256
-      && image.mediaType === artifact.mediaType
-      && image.bytes.length === artifact.byteLength
-      && image.pixelWidth === artifact.pixelWidth
-      && image.pixelHeight === artifact.pixelHeight;
+    validateProofPixelContract(
+      image,
+      artifact.viewport,
+      kind,
+      artifact.deviceScaleFactor,
+      "runtime",
+    );
+    return (
+      hashText(image.bytes) === artifact.sha256 &&
+      image.pixelSha256 === artifact.pixelSha256 &&
+      image.mediaType === artifact.mediaType &&
+      image.bytes.length === artifact.byteLength &&
+      image.pixelWidth === artifact.pixelWidth &&
+      image.pixelHeight === artifact.pixelHeight
+    );
   } catch {
     return false;
   }
 }
 
 function assessReview(targetReview) {
-  const dimensions = Object.fromEntries(dimensionNames.map((name) => [name, { status: "unknown", score: null, evidence: [] }]));
+  const dimensions = Object.fromEntries(
+    dimensionNames.map((name) => [name, { status: "unknown", score: null, evidence: [] }]),
+  );
   for (const finding of targetReview.findings) {
     const dimensionName = dimensionForFinding(finding);
     if (!dimensionName) continue;
@@ -1478,9 +2045,8 @@ function assessReview(targetReview) {
   const blockedEvidence = Object.entries(targetReview.evidenceCoverage)
     .filter(([, coverage]) => coverage.status === "blocked")
     .map(([name]) => name);
-  const verdict = targetReview.ledger.blockers.length || blockedEvidence.length
-    ? "blocked"
-    : "incomplete";
+  const verdict =
+    targetReview.ledger.blockers.length || blockedEvidence.length ? "blocked" : "incomplete";
   return {
     dimensions,
     total: null,
@@ -1510,12 +2076,16 @@ function evaluateGates(targetReview) {
     {
       gate: "p0-p1-unresolved",
       status: p0P1.length ? "fail" : "pass",
-      detail: p0P1.length ? `${p0P1.length} ${gateLabel} P0/P1 finding(s)` : `no ${gateLabel} P0/P1 findings`,
+      detail: p0P1.length
+        ? `${p0P1.length} ${gateLabel} P0/P1 finding(s)`
+        : `no ${gateLabel} P0/P1 findings`,
     },
     {
       gate: "systemic-p2-unresolved",
       status: systemicP2.length ? "fail" : "pass",
-      detail: systemicP2.length ? `${systemicP2.length} P2 finding(s) match ${options.p2Policy} policy` : `no P2 findings match ${options.p2Policy} policy`,
+      detail: systemicP2.length
+        ? `${systemicP2.length} P2 finding(s) match ${options.p2Policy} policy`
+        : `no P2 findings match ${options.p2Policy} policy`,
     },
     coverageGate("static-detector", targetReview.evidenceCoverage.static),
     coverageGate("runtime-visual", targetReview.evidenceCoverage.runtime),
@@ -1526,12 +2096,15 @@ function evaluateGates(targetReview) {
 }
 
 function coverageGate(name, coverage) {
-  const status = coverage.status === "captured" ? "pass" : coverage.status === "blocked" ? "fail" : "skip";
+  const status =
+    coverage.status === "captured" ? "pass" : coverage.status === "blocked" ? "fail" : "skip";
   return { gate: name, status, detail: coverage.status };
 }
 
 function gateableFindings(findings) {
-  return findings.filter((finding) => options.includeAdvisory || (finding.classification || "objective") === "objective");
+  return findings.filter(
+    (finding) => options.includeAdvisory || (finding.classification || "objective") === "objective",
+  );
 }
 
 function systemicP2Findings(findings) {
@@ -1540,11 +2113,19 @@ function systemicP2Findings(findings) {
   if (options.p2Policy === "all") return p2;
   const counts = new Map();
   for (const finding of p2) counts.set(finding.id, (counts.get(finding.id) || 0) + 1);
-  return p2.filter((finding) => finding.systemic === true || finding.scope === "systemic" || counts.get(finding.id) >= options.systemicP2Count);
+  return p2.filter(
+    (finding) =>
+      finding.systemic === true ||
+      finding.scope === "systemic" ||
+      counts.get(finding.id) >= options.systemicP2Count,
+  );
 }
 
 function strictFailed(targetReview) {
-  return targetReview.ledger.blockers.length > 0 || targetReview.gates.some((gate) => gate.status === "fail");
+  return (
+    targetReview.ledger.blockers.length > 0 ||
+    targetReview.gates.some((gate) => gate.status === "fail")
+  );
 }
 
 function evaluateExpectations(targetReview) {
@@ -1568,12 +2149,16 @@ function evaluateExpectations(targetReview) {
 }
 
 function renderMarkdown(targetReview, jsonPath) {
-  const screenshotPaths = (targetReview.runtime?.results || []).flatMap((result) => Object.values(result.artifacts || {}).map((artifact) => artifact.path));
+  const screenshotPaths = (targetReview.runtime?.results || []).flatMap((result) =>
+    Object.values(result.artifacts || {}).map((artifact) => artifact.path),
+  );
   const forensicReference = displayPath(path.join(scriptDir, "..", "forensic-roast.md"));
-  const dimensionSummary = dimensionNames.map((name) => {
-    const dimension = targetReview.assessment.dimensions[name];
-    return `${name}=${dimension.status === "unknown" ? "unknown" : `${dimension.score}/4`}`;
-  }).join(", ");
+  const dimensionSummary = dimensionNames
+    .map((name) => {
+      const dimension = targetReview.assessment.dimensions[name];
+      return `${name}=${dimension.status === "unknown" ? "unknown" : `${dimension.score}/4`}`;
+    })
+    .join(", ");
   const lines = [
     "# Interface Review",
     "",
@@ -1602,10 +2187,14 @@ function renderMarkdown(targetReview, jsonPath) {
     ...targetReview.gates.map((gate) => `- ${gate.gate}: ${gate.status} - ${gate.detail}`),
     "",
     "Expectations:",
-    ...(targetReview.expectations.length ? targetReview.expectations.map((gate) => `- ${gate.status} - ${gate.detail}`) : ["- none"]),
+    ...(targetReview.expectations.length
+      ? targetReview.expectations.map((gate) => `- ${gate.status} - ${gate.detail}`)
+      : ["- none"]),
     "",
     "Evidence coverage:",
-    ...Object.entries(targetReview.evidenceCoverage).map(([name, coverage]) => `- ${name}: ${coverage.status}`),
+    ...Object.entries(targetReview.evidenceCoverage).map(
+      ([name, coverage]) => `- ${name}: ${coverage.status}`,
+    ),
     "",
     "Relentless improvement gate:",
     "- Treat this report as red until P1 and repeated/systemic P2 issues in scope are fixed, blocked, or explicitly deferred.",
@@ -1628,7 +2217,9 @@ function renderMarkdown(targetReview, jsonPath) {
       const classification = finding.classification || "objective";
       const confidence = finding.confidence || "unknown";
       const category = finding.category || "uncategorized";
-      lines.push(`- [${finding.severity}][${classification}/${confidence}][${category}] ${finding.id} ${finding.file}:${finding.line} - ${finding.message}`);
+      lines.push(
+        `- [${finding.severity}][${classification}/${confidence}][${category}] ${finding.id} ${finding.file}:${finding.line} - ${finding.message}`,
+      );
     }
   }
 
@@ -1638,7 +2229,9 @@ function renderMarkdown(targetReview, jsonPath) {
 function loadPlaywright() {
   const candidates = [
     process.env.PLAYWRIGHT_PATH,
-    process.env.PLAYWRIGHT_NODE_MODULES ? path.join(process.env.PLAYWRIGHT_NODE_MODULES, "playwright") : null,
+    process.env.PLAYWRIGHT_NODE_MODULES
+      ? path.join(process.env.PLAYWRIGHT_NODE_MODULES, "playwright")
+      : null,
     path.join(root, "node_modules", "playwright"),
     path.join(process.cwd(), "node_modules", "playwright"),
     path.join(os.tmpdir(), "improve-ui-playwright", "node_modules", "playwright"),
@@ -1661,7 +2254,8 @@ function loadActionGroups(actionGroupArgs, actionsFile) {
     const { name, file } = parseNamedFile(value);
     groups.push(loadActionGroup(name, file));
   }
-  if (!groups.length) groups.push({ name: "default", actions: [], assertions: [], source: null, sourceSha256: null });
+  if (!groups.length)
+    groups.push({ name: "default", actions: [], assertions: [], source: null, sourceSha256: null });
   validateActionGroupNames(groups);
   return groups;
 }
@@ -1679,14 +2273,18 @@ function loadActionGroup(name, file) {
       sourceSha256,
     };
   }
-  if (!data || typeof data !== "object") throw new Error(`Action group ${file} must be an array or an object with actions[]`);
+  if (!data || typeof data !== "object")
+    throw new Error(`Action group ${file} must be an array or an object with actions[]`);
   if (Array.isArray(data.actions)) {
-    if (data.assertions !== undefined && !Array.isArray(data.assertions)) throw new Error(`Action group ${file} assertions must be an array`);
+    if (data.assertions !== undefined && !Array.isArray(data.assertions))
+      throw new Error(`Action group ${file} assertions must be an array`);
     const effectiveName = data.name ?? name;
     return {
       name: validateActionGroupName(effectiveName, source),
       actions: data.actions.map((action, index) => validateAction(action, index, source)),
-      assertions: (data.assertions || []).map((assertion, index) => validateAssertion(assertion, index, source)),
+      assertions: (data.assertions || []).map((assertion, index) =>
+        validateAssertion(assertion, index, source),
+      ),
       source,
       sourceSha256,
     };
@@ -1699,17 +2297,21 @@ function validateActionGroupNames(groups) {
   const stems = new Map();
   for (const group of groups) {
     const normalizedName = group.name.toLowerCase();
-    if (names.has(normalizedName)) throw new Error(`Action group name must be unique: ${group.name}`);
+    if (names.has(normalizedName))
+      throw new Error(`Action group name must be unique: ${group.name}`);
     names.set(normalizedName, group.name);
     const stem = safeFilePart(group.name).toLowerCase();
-    if (stems.has(stem)) throw new Error(`Action group artifact-name collision: ${stems.get(stem)} and ${group.name}`);
+    if (stems.has(stem))
+      throw new Error(`Action group artifact-name collision: ${stems.get(stem)} and ${group.name}`);
     stems.set(stem, group.name);
   }
 }
 
 function validateActionGroupName(value, source) {
-  if (typeof value !== "string" || !value.trim()) throw new Error(`Action group ${source} name must be a non-empty string`);
-  if (value.trim().length > 80) throw new Error(`Action group ${source} name must be at most 80 characters`);
+  if (typeof value !== "string" || !value.trim())
+    throw new Error(`Action group ${source} name must be a non-empty string`);
+  if (value.trim().length > 80)
+    throw new Error(`Action group ${source} name must be at most 80 characters`);
   return value.trim();
 }
 
@@ -1717,10 +2319,13 @@ function validateAction(action, index, source) {
   const label = `Action ${index} in ${source}`;
   requireRecord(action, label);
   const allowed = new Set(["click", "hover", "type", "press", "scroll", "wait"]);
-  if (typeof action.type !== "string" || !allowed.has(action.type)) throw new Error(`${label} has unsupported type ${JSON.stringify(action.type)}`);
+  if (typeof action.type !== "string" || !allowed.has(action.type))
+    throw new Error(`${label} has unsupported type ${JSON.stringify(action.type)}`);
   validateOptionalTimeout(action.timeout, `${label}.timeout`);
-  if (["click", "hover", "type"].includes(action.type)) requireString(action.selector, `${label}.selector`);
-  if (action.type === "type" && typeof action.value !== "string") throw new Error(`${label}.value must be a string`);
+  if (["click", "hover", "type"].includes(action.type))
+    requireString(action.selector, `${label}.selector`);
+  if (action.type === "type" && typeof action.value !== "string")
+    throw new Error(`${label}.value must be a string`);
   if (action.type === "press") {
     requireString(action.key, `${label}.key`);
     if (action.selector !== undefined) requireString(action.selector, `${label}.selector`);
@@ -1729,7 +2334,8 @@ function validateAction(action, index, source) {
     validateOptionalFinite(action.x, `${label}.x`);
     validateOptionalFinite(action.y, `${label}.y`);
   }
-  if (action.type === "wait" && action.ms !== undefined) validateMilliseconds(action.ms, `${label}.ms`, true);
+  if (action.type === "wait" && action.ms !== undefined)
+    validateMilliseconds(action.ms, `${label}.ms`, true);
   return action;
 }
 
@@ -1737,7 +2343,8 @@ function validateAssertion(assertion, index, source) {
   const label = `Assertion ${index} in ${source}`;
   requireRecord(assertion, label);
   const allowed = new Set(["visible", "hidden", "text", "url", "attribute", "focused", "count"]);
-  if (typeof assertion.type !== "string" || !allowed.has(assertion.type)) throw new Error(`${label} has unsupported type ${JSON.stringify(assertion.type)}`);
+  if (typeof assertion.type !== "string" || !allowed.has(assertion.type))
+    throw new Error(`${label} has unsupported type ${JSON.stringify(assertion.type)}`);
   validateOptionalTimeout(assertion.timeout, `${label}.timeout`);
   if (assertion.type !== "url") requireString(assertion.selector, `${label}.selector`);
   if (["text", "url", "attribute"].includes(assertion.type)) validateMatchers(assertion, label);
@@ -1755,7 +2362,8 @@ function validateMatchers(assertion, label) {
     if (typeof assertion[key] !== "string") throw new Error(`${label}.${key} must be a string`);
     if (key !== "equals" && !assertion[key]) throw new Error(`${label}.${key} must not be empty`);
   }
-  if (assertion.flags !== undefined && typeof assertion.flags !== "string") throw new Error(`${label}.flags must be a string`);
+  if (assertion.flags !== undefined && typeof assertion.flags !== "string")
+    throw new Error(`${label}.flags must be a string`);
   if (Object.hasOwn(assertion, "matches")) {
     try {
       new RegExp(assertion.matches, assertion.flags ?? "");
@@ -1768,11 +2376,13 @@ function validateMatchers(assertion, label) {
 }
 
 function requireRecord(value, label) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${label} must be an object`);
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error(`${label} must be an object`);
 }
 
 function requireString(value, label) {
-  if (typeof value !== "string" || !value.trim()) throw new Error(`${label} must be a non-empty string`);
+  if (typeof value !== "string" || !value.trim())
+    throw new Error(`${label} must be a non-empty string`);
 }
 
 function validateOptionalTimeout(value, label) {
@@ -1787,7 +2397,8 @@ function validateMilliseconds(value, label, allowZero) {
 }
 
 function validateOptionalFinite(value, label) {
-  if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value))) throw new Error(`${label} must be a finite number`);
+  if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value)))
+    throw new Error(`${label} must be a finite number`);
 }
 
 function parseNamedFile(value) {
@@ -1890,10 +2501,12 @@ function parseArgs(args) {
     else if (name === "--systemic-p2-count") parsed.systemicP2Count = Number(nextValue());
     else if (arg === "--include-advisory") parsed.includeAdvisory = true;
     else if (name === "--expect-finding") parsed.expectFindings.push(nextValue());
-    else if (name === "--expect-verdict") parsed.expectVerdict = normalizeExpectedVerdict(nextValue(), "--expect-verdict");
+    else if (name === "--expect-verdict")
+      parsed.expectVerdict = normalizeExpectedVerdict(nextValue(), "--expect-verdict");
     else if (arg === "--require-runtime") parsed.requireRuntime = true;
     else if (arg === "--require-change-proof") parsed.requireChangeProof = true;
-    else if (name === "--proof-manifest" || name === "--change-proof") parsed.proofManifest = nextValue();
+    else if (name === "--proof-manifest" || name === "--change-proof")
+      parsed.proofManifest = nextValue();
     else if (name === "--timeout") parsed.timeout = Number(nextValue());
     else if (name === "--wait-until") parsed.waitUntil = normalizeWaitUntil(nextValue());
     else if (name === "--settle-ms") parsed.settleMs = Number(nextValue());
@@ -1902,15 +2515,18 @@ function parseArgs(args) {
     else if (name === "--surface") parsed.surface = nextValue();
     else if (name === "--ambition") parsed.ambition = nextValue();
     else if (arg === "--async-ui") parsed.asyncUi = true;
-    else if (name === "--states") parsed.states = nextValue().split(",").map((state) => state.trim()).filter(Boolean);
+    else if (name === "--states")
+      parsed.states = nextValue()
+        .split(",")
+        .map((state) => state.trim())
+        .filter(Boolean);
     else if (name === "--viewport") {
       if (!parsed.customViewports) {
         parsed.viewports = [];
         parsed.customViewports = true;
       }
       parsed.viewports.push(parseViewport(nextValue()));
-    }
-    else if (arg.startsWith("--")) {
+    } else if (arg.startsWith("--")) {
       console.error(`Unknown option: ${arg}`);
       process.exit(2);
     } else if (!parsed.path) {
@@ -1940,7 +2556,11 @@ function parseArgs(args) {
     console.error("Invalid --settle-ms; expected non-negative milliseconds");
     process.exit(2);
   }
-  if (!Number.isFinite(parsed.deviceScaleFactor) || parsed.deviceScaleFactor < 1 || parsed.deviceScaleFactor > 4) {
+  if (
+    !Number.isFinite(parsed.deviceScaleFactor) ||
+    parsed.deviceScaleFactor < 1 ||
+    parsed.deviceScaleFactor > 4
+  ) {
     console.error("Invalid device scale factor; expected a number from 1 to 4");
     process.exit(2);
   }
@@ -1991,7 +2611,9 @@ function normalizeWaitUntil(value) {
   const waitUntil = String(value || "").toLowerCase();
   const allowed = new Set(["load", "domcontentloaded", "networkidle", "commit"]);
   if (!allowed.has(waitUntil)) {
-    console.error(`Invalid --wait-until ${value}; expected load, domcontentloaded, networkidle, or commit`);
+    console.error(
+      `Invalid --wait-until ${value}; expected load, domcontentloaded, networkidle, or commit`,
+    );
     process.exit(2);
   }
   return waitUntil;
@@ -2019,7 +2641,9 @@ function evidencePath(targetReview, type) {
 }
 
 function compactProcessError(result, fallback) {
-  return String(result.stderr || result.stdout || fallback).trim().slice(0, 2000);
+  return String(result.stderr || result.stdout || fallback)
+    .trim()
+    .slice(0, 2000);
 }
 
 function runGitAt(directory, args) {
@@ -2046,7 +2670,10 @@ function fileSha256OrNull(file) {
 function stableStringify(value) {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
   if (value && typeof value === "object") {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+      .join(",")}}`;
   }
   return JSON.stringify(value);
 }
@@ -2062,10 +2689,12 @@ function resolveEvidencePath(file) {
 }
 
 function safeFilePart(value) {
-  return String(value || "state")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "state";
+  return (
+    String(value || "state")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "state"
+  );
 }
 
 function summarizeSeverity(findings) {
@@ -2083,7 +2712,8 @@ function readOwnershipMarker(directory, markerPath) {
     if (error.code === "ENOENT") return null;
     throw error;
   }
-  if (!markerStat.isFile()) throw new Error(`${markerPath} must be a regular ownership marker file`);
+  if (!markerStat.isFile())
+    throw new Error(`${markerPath} must be a regular ownership marker file`);
 
   let marker;
   try {
@@ -2091,7 +2721,11 @@ function readOwnershipMarker(directory, markerPath) {
   } catch (error) {
     throw new Error(`${markerPath} is not a valid ownership marker: ${error.message}`);
   }
-  if (marker?.schemaVersion !== 2 || marker.owner !== "improve-ui-review" || !Array.isArray(marker.files)) {
+  if (
+    marker?.schemaVersion !== 2 ||
+    marker.owner !== "improve-ui-review" ||
+    !Array.isArray(marker.files)
+  ) {
     throw new Error(`${markerPath} is not a valid improve-ui ownership marker`);
   }
 
@@ -2105,10 +2739,15 @@ function readOwnershipMarker(directory, markerPath) {
       throw new Error(`${markerPath} files[${index}].sha256 must be a SHA-256 digest`);
     }
     if (!isHarnessOwnedRelativePath(relativeFile)) {
-      throw new Error(`${markerPath} files[${index}].path is not a recognized improve-ui review artifact`);
+      throw new Error(
+        `${markerPath} files[${index}].path is not a recognized improve-ui review artifact`,
+      );
     }
     const target = path.resolve(directory, relativeFile.replaceAll("/", path.sep));
-    if (!isPathInside(directory, target) || comparablePathKey(target) === comparablePathKey(markerPath)) {
+    if (
+      !isPathInside(directory, target) ||
+      comparablePathKey(target) === comparablePathKey(markerPath)
+    ) {
       throw new Error(`${markerPath} files[${index}].path escapes the review output directory`);
     }
     const targetKey = comparablePathKey(target);
@@ -2122,7 +2761,9 @@ function readOwnershipMarker(directory, markerPath) {
 }
 
 function validateOutputCollisions(priorOwnership) {
-  const previouslyOwned = new Map((priorOwnership?.files || []).map((entry) => [comparablePathKey(entry.target), entry]));
+  const previouslyOwned = new Map(
+    (priorOwnership?.files || []).map((entry) => [comparablePathKey(entry.target), entry]),
+  );
   for (const candidate of plannedOwnedOutputPaths()) {
     let stat;
     try {
@@ -2134,7 +2775,9 @@ function validateOutputCollisions(priorOwnership) {
     if (!stat.isFile()) throw new Error(`${candidate} collides with a non-file output entry`);
     const ownership = previouslyOwned.get(comparablePathKey(candidate));
     if (!ownership) {
-      throw new Error(`${candidate} is an existing output collision not owned by a prior improve-ui review`);
+      throw new Error(
+        `${candidate} is an existing output collision not owned by a prior improve-ui review`,
+      );
     }
     assertRecordedContentUnchanged(candidate, ownership);
   }
@@ -2167,7 +2810,8 @@ function prepareOwnedOutput(directory, markerPath, marker) {
   try {
     fs.rmdirSync(priorScreenshotsDir);
   } catch (error) {
-    if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST") throw error;
+    if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST")
+      throw error;
   }
   fs.unlinkSync(markerPath);
 }
@@ -2213,18 +2857,23 @@ function plannedOwnedOutputPaths() {
 }
 
 function isReservedOutputPath(candidate) {
-  return [ownershipMarkerPath, ...plannedOwnedOutputPaths()].some((file) => pathsShareIdentity(candidate, file));
+  return [ownershipMarkerPath, ...plannedOwnedOutputPaths()].some((file) =>
+    pathsShareIdentity(candidate, file),
+  );
 }
 
 function isCurrentOwnedOutputPath(candidate) {
-  return [...ownedOutputFiles.keys()].some((relative) => pathsShareIdentity(candidate, path.join(outDir, relative)));
+  return [...ownedOutputFiles.keys()].some((relative) =>
+    pathsShareIdentity(candidate, path.join(outDir, relative)),
+  );
 }
 
 function pathsShareIdentity(left, right) {
   if (comparablePathKey(left) === comparablePathKey(right)) return true;
   const leftReal = realPathOrNull(left);
   const rightReal = realPathOrNull(right);
-  if (leftReal && rightReal && comparablePathKey(leftReal) === comparablePathKey(rightReal)) return true;
+  if (leftReal && rightReal && comparablePathKey(leftReal) === comparablePathKey(rightReal))
+    return true;
   const leftIdentity = physicalFileIdentityOrNull(left);
   const rightIdentity = physicalFileIdentityOrNull(right);
   return Boolean(leftIdentity && rightIdentity && leftIdentity === rightIdentity);
@@ -2254,7 +2903,10 @@ function assertSafeOutputPath(candidate, expectedKind) {
 
 function assertSafePathWithin(directory, candidate, expectedKind) {
   const absolute = path.resolve(candidate);
-  if (comparablePathKey(absolute) !== comparablePathKey(directory) && !isPathInside(directory, absolute)) {
+  if (
+    comparablePathKey(absolute) !== comparablePathKey(directory) &&
+    !isPathInside(directory, absolute)
+  ) {
     throw new Error(`${absolute} escapes the review output directory`);
   }
   const parsed = path.parse(absolute);
@@ -2272,8 +2924,10 @@ function assertSafePathWithin(directory, candidate, expectedKind) {
     if (stat.isSymbolicLink()) throw new Error(`${current} is a symbolic link or reparse point`);
     const leaf = index === segments.length - 1;
     if (!leaf && !stat.isDirectory()) throw new Error(`${current} is not a directory`);
-    if (leaf && expectedKind === "directory" && !stat.isDirectory()) throw new Error(`${current} must be a directory`);
-    if (leaf && expectedKind === "file" && stat.isDirectory()) throw new Error(`${current} must be a file`);
+    if (leaf && expectedKind === "directory" && !stat.isDirectory())
+      throw new Error(`${current} must be a directory`);
+    if (leaf && expectedKind === "file" && stat.isDirectory())
+      throw new Error(`${current} must be a file`);
   }
 }
 
@@ -2289,9 +2943,27 @@ function recordOwnedOutput(file) {
 }
 
 function isHarnessOwnedRelativePath(relativeFile) {
-  if (["review.json", "README.md", "report-manifest.json", "report.html", "report.md", "static-findings.json", "runtime-findings.json"].includes(relativeFile)) return true;
-  if (/^report-assets\/(?:proof-(?:before|after)|runtime-[1-9]\d*)\.(?:png|jpg|gif|webp|avif)$/.test(relativeFile)) return true;
-  return /^screenshots\/[a-zA-Z0-9._-]{1,80}-[1-9]\d*x[1-9]\d*-(?:viewport|full-page|error)\.png$/.test(relativeFile);
+  if (
+    [
+      "review.json",
+      "README.md",
+      "report-manifest.json",
+      "report.html",
+      "report.md",
+      "static-findings.json",
+      "runtime-findings.json",
+    ].includes(relativeFile)
+  )
+    return true;
+  if (
+    /^report-assets\/(?:proof-(?:before|after)|runtime-[1-9]\d*)\.(?:png|jpg|gif|webp|avif)$/.test(
+      relativeFile,
+    )
+  )
+    return true;
+  return /^screenshots\/[a-zA-Z0-9._-]{1,80}-[1-9]\d*x[1-9]\d*-(?:viewport|full-page|error)\.png$/.test(
+    relativeFile,
+  );
 }
 
 function ownedRelativePath(file) {
@@ -2302,10 +2974,12 @@ function ownedRelativePath(file) {
 
 function isPathInside(directory, candidate) {
   const relative = path.relative(path.resolve(directory), path.resolve(candidate));
-  return Boolean(relative)
-    && relative !== ".."
-    && !relative.startsWith(`..${path.sep}`)
-    && !path.isAbsolute(relative);
+  return (
+    Boolean(relative) &&
+    relative !== ".." &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
 }
 
 function comparablePathKey(file) {
@@ -2314,18 +2988,27 @@ function comparablePathKey(file) {
 }
 
 function writeOwnershipMarker() {
-  fs.writeFileSync(ownershipMarkerPath, `${JSON.stringify({
-    schemaVersion: 2,
-    owner: "improve-ui-review",
-    files: [...ownedOutputFiles]
-      .map(([filePath, sha256]) => ({ path: filePath, sha256 }))
-      .sort((left, right) => left.path.localeCompare(right.path)),
-  }, null, 2)}\n`);
+  fs.writeFileSync(
+    ownershipMarkerPath,
+    `${JSON.stringify(
+      {
+        schemaVersion: 2,
+        owner: "improve-ui-review",
+        files: [...ownedOutputFiles]
+          .map(([filePath, sha256]) => ({ path: filePath, sha256 }))
+          .sort((left, right) => left.path.localeCompare(right.path)),
+      },
+      null,
+      2,
+    )}\n`,
+  );
 }
 
 function assertRecordedContentUnchanged(target, ownership) {
   if (hashFile(target) !== ownership.sha256) {
-    throw new Error(`${target} changed since it was recorded; refusing to delete or overwrite content with a different content hash`);
+    throw new Error(
+      `${target} changed since it was recorded; refusing to delete or overwrite content with a different content hash`,
+    );
   }
 }
 
@@ -2339,14 +3022,20 @@ function findRepoRoot() {
 }
 
 function slugify(value) {
-  return String(value)
-    .replace(/^https?:\/\//, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "review";
+  return (
+    String(value)
+      .replace(/^https?:\/\//, "")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "review"
+  );
 }
 
 function usage(stream = process.stderr) {
-  stream.write("Usage: node run-interface-review.mjs --path <file-or-dir> [--url <local-url>] [--out <dir>] [--actions actions.json] [--action-group name=actions.json] [--viewport 1280x800] [--detail-capture] [--strict] [--p2-policy systemic|all|none] [--systemic-p2-count 2] [--include-advisory] [--fail-on=P0|P1|P2|P3] [--expect-finding id] [--expect-verdict blocked|incomplete] [--require-runtime] [--require-change-proof --proof-manifest proof.json] [--async-ui] [--wait-until domcontentloaded|load|networkidle|commit] [--settle-ms 500] [--fail]\n");
-  stream.write("Omit --out for a unique operating-system temporary directory; explicit --out selects durable report output.\n");
+  stream.write(
+    "Usage: node run-interface-review.mjs --path <file-or-dir> [--url <local-url>] [--out <dir>] [--actions actions.json] [--action-group name=actions.json] [--viewport 1280x800] [--detail-capture] [--strict] [--p2-policy systemic|all|none] [--systemic-p2-count 2] [--include-advisory] [--fail-on=P0|P1|P2|P3] [--expect-finding id] [--expect-verdict blocked|incomplete] [--require-runtime] [--require-change-proof --proof-manifest proof.json] [--async-ui] [--wait-until domcontentloaded|load|networkidle|commit] [--settle-ms 500] [--fail]\n",
+  );
+  stream.write(
+    "Omit --out for a unique operating-system temporary directory; explicit --out selects durable report output.\n",
+  );
 }

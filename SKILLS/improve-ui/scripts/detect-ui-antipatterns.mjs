@@ -65,7 +65,9 @@ for (const target of targets) {
   }
 }
 
-const scanTargets = targets.length ? targets.map((target) => path.resolve(target)) : [process.cwd()];
+const scanTargets = targets.length
+  ? targets.map((target) => path.resolve(target))
+  : [process.cwd()];
 const pathBase = determinePathBase(scanTargets);
 const canonicalPathBase = pathBase.path ? canonicalPlannedPath(pathBase.path) : null;
 validateProtectedOutputInput(options.out, options.baseline, "--baseline");
@@ -80,7 +82,9 @@ for (const target of scanTargets) {
   collectFiles(target, files, changedFiles, visitedDirectories);
 }
 
-const scanFiles = [...new Map(files.map((file) => [normalizeAbsolutePath(file), file])).values()].sort();
+const scanFiles = [
+  ...new Map(files.map((file) => [normalizeAbsolutePath(file), file])).values(),
+].sort();
 
 if (!scanFiles.length) {
   console.error("No supported files found in the requested scan targets.");
@@ -97,14 +101,20 @@ for (const file of scanFiles) {
 }
 
 const filtered = assignFingerprints(uniqueFindings(findings))
-  .filter((finding) => !options.category || finding.category === options.category || finding.id === options.category)
+  .filter(
+    (finding) =>
+      !options.category || finding.category === options.category || finding.id === options.category,
+  )
   .filter((finding) => !consumeFinding(allowlist, finding))
   .filter((finding) => !consumeFinding(baseline, finding));
 
 const payload = {
   scannedAt: new Date().toISOString(),
   cwd: process.cwd(),
-  pathBase: { kind: pathBase.kind, path: canonicalPathBase ? normalizePath(canonicalPathBase) : null },
+  pathBase: {
+    kind: pathBase.kind,
+    path: canonicalPathBase ? normalizePath(canonicalPathBase) : null,
+  },
   files: scanFiles.length,
   targets,
   options: publicOptions(options),
@@ -137,7 +147,8 @@ function rules() {
       id: "gradient-text",
       category: "slop",
       severity: "P2",
-      message: "Gradient text is not automatically wrong, but it needs a deliberate brand/material role, readable stops, and a solid fallback verified in the rendered state.",
+      message:
+        "Gradient text is not automatically wrong, but it needs a deliberate brand/material role, readable stops, and a solid fallback verified in the rendered state.",
       patterns: [
         /\bbg-clip-text\b[\s\S]{0,180}\bbg-gradient-to-/gi,
         /background-clip\s*:\s*text[\s\S]{0,180}(?:linear|radial)-gradient/gi,
@@ -147,7 +158,8 @@ function rules() {
       id: "side-stripe-border",
       category: "slop",
       severity: "P2",
-      message: "Inspect the accent border's grouping or state role and design-system fit. Its presence alone does not establish generated authorship or a defect.",
+      message:
+        "Inspect the accent border's grouping or state role and design-system fit. Its presence alone does not establish generated authorship or a defect.",
       patterns: [
         /border-(?:left|right)(?:-width)?\s*:\s*(?:[2-9]|\d{2,})px/gi,
         /\bborder-[lr]-(?:2|4|8|\[(?:[2-9]|\d{2,})px\])/gi,
@@ -157,7 +169,8 @@ function rules() {
       id: "purple-blue-gradient",
       category: "slop",
       severity: "P2",
-      message: "Purple/blue/cyan is a common reflex, not an automatic failure. Verify the rendered gradient's role, stop placement, contrast, banding, and connection to the brand or scene.",
+      message:
+        "Purple/blue/cyan is a common reflex, not an automatic failure. Verify the rendered gradient's role, stop placement, contrast, banding, and connection to the brand or scene.",
       patterns: [
         /\bfrom-(?:purple|violet|indigo)-\d+\b[\s\S]{0,160}\bto-(?:blue|cyan|sky|pink|fuchsia|purple|violet|indigo)-\d+\b/gi,
         /linear-gradient\([^;\n]*(?:purple|violet|indigo)[^;\n]*(?:blue|cyan|pink|fuchsia)/gi,
@@ -167,7 +180,8 @@ function rules() {
       id: "cream-surface",
       category: "slop",
       severity: "P2",
-      message: "Cream/beige/paper surfaces are a common safe default. Confirm the palette is intentional.",
+      message:
+        "Cream/beige/paper surfaces are a common safe default. Confirm the palette is intentional.",
       patterns: [
         /--(?:paper|cream|sand|bone|flour|linen|parchment|wheat|biscuit|ivory)\b/gi,
         /\b(?:bg|background(?:-color)?)\s*[:=][^;\n]*(?:cream|sand|beige|linen|ivory|parchment)/gi,
@@ -178,7 +192,8 @@ function rules() {
       id: "nested-card-copy",
       category: "slop",
       severity: "P3",
-      message: "Likely card nesting. Verify whether hierarchy can be flattened with spacing, dividers, or typography.",
+      message:
+        "Likely card nesting. Verify whether hierarchy can be flattened with spacing, dividers, or typography.",
       patterns: [
         /class(?:Name)?=["'][^"']*(?:card|panel|surface)[^"']*["'][\s\S]{0,900}class(?:Name)?=["'][^"']*(?:card|panel|surface)[^"']*["']/gi,
       ],
@@ -187,7 +202,8 @@ function rules() {
       id: "icon-tile-stack",
       category: "slop",
       severity: "P2",
-      message: "Inspect whether repeated icon tiles support grouping or navigation. A layout pattern does not establish authorship or justify replacing it.",
+      message:
+        "Inspect whether repeated icon tiles support grouping or navigation. A layout pattern does not establish authorship or justify replacing it.",
       patterns: [
         /(?:rounded-(?:xl|2xl|3xl)|border-radius\s*:\s*(?:1[2-9]|[2-9]\d)px)[\s\S]{0,260}(?:<svg|\bIcon\b)[\s\S]{0,360}<h[1-4]\b/gi,
       ],
@@ -197,14 +213,16 @@ function rules() {
       category: "design-system",
       severity: "P2",
       confidence: "low",
-      message: "Inline SVG path geometry inside an interactive control needs icon-family and target-size proof. Prefer the project icon system unless the custom vector is product-specific and deliberately constructed.",
+      message:
+        "Inline SVG path geometry inside an interactive control needs icon-family and target-size proof. Prefer the project icon system unless the custom vector is product-specific and deliberately constructed.",
       patterns: [/<(?:button|a)\b[\s\S]{0,360}<svg\b[\s\S]{0,520}<(?:path|polyline|polygon)\b/gi],
     },
     {
       id: "oversized-radius",
       category: "slop",
       severity: "P2",
-      message: "Judge large radii against component size, clipping, shape and design-system role. The value alone does not establish a defect.",
+      message:
+        "Judge large radii against component size, clipping, shape and design-system role. The value alone does not establish a defect.",
       patterns: [
         /border-radius\s*:\s*(?:3[2-9]|[4-9]\d)px/gi,
         /\brounded-\[(?:3[2-9]|[4-9]\d)px\]|\brounded-3xl\b|\brounded-\[2rem\]/gi,
@@ -214,7 +232,8 @@ function rules() {
       id: "wide-shadow-border",
       category: "slop",
       severity: "P3",
-      message: "Inspect the border and shadow roles in the rendered surface. Keep both when they serve intentional contrast, grouping or elevation.",
+      message:
+        "Inspect the border and shadow roles in the rendered surface. Keep both when they serve intentional contrast, grouping or elevation.",
       patterns: [
         /border\s*:\s*1px[^;\n]*;[\s\S]{0,220}box-shadow\s*:[^;\n]*(?:1[6-9]|[2-9]\d)px/gi,
         /box-shadow\s*:[^;\n]*(?:1[6-9]|[2-9]\d)px[^;\n]*;[\s\S]{0,220}border\s*:\s*1px/gi,
@@ -224,7 +243,8 @@ function rules() {
       id: "repeating-stripes",
       category: "slop",
       severity: "P3",
-      message: "Repeating stripe gradients need a deliberate texture or information role. Inspect scale, banding, contrast, and repetition in the rendered surface before keeping or removing them.",
+      message:
+        "Repeating stripe gradients need a deliberate texture or information role. Inspect scale, banding, contrast, and repetition in the rendered surface before keeping or removing them.",
       patterns: [/repeating-linear-gradient\(/gi],
     },
     {
@@ -238,7 +258,8 @@ function rules() {
       id: "heavy-blur-effect",
       category: "performance",
       severity: "P2",
-      message: "Blur cost depends on area, overlap and browser. Profile the affected path before attributing a slowdown or replacing the material.",
+      message:
+        "Blur cost depends on area, overlap and browser. Profile the affected path before attributing a slowdown or replacing the material.",
       patterns: [
         /(?:filter|backdrop-filter|backdropFilter)\s*:?\s*["']?[^;"'\n]*blur\(\s*(?:2\d|[3-9]\d|\d{3,})px\s*\)/gi,
         /\b(?:blur|backdrop-blur)-\[(?:2\d|[3-9]\d|\d{3,})px\]/gi,
@@ -248,7 +269,8 @@ function rules() {
       id: "hero-eyebrow",
       category: "slop",
       severity: "P3",
-      message: "Tiny uppercase/tracked eyebrow labels above heroes or every section can read as scaffolded.",
+      message:
+        "Tiny uppercase/tracked eyebrow labels above heroes or every section can read as scaffolded.",
       patterns: [
         /(?:uppercase|text-transform\s*:\s*uppercase)[\s\S]{0,160}(?:tracking-(?:wide|wider|widest)|letter-spacing\s*:\s*(?:[2-9]px|0\.[1-9]em))/gi,
       ],
@@ -257,7 +279,8 @@ function rules() {
       id: "bounce-easing",
       category: "slop",
       severity: "P2",
-      message: "Bounce, wobble, elastic, or strong overshoot easing should be rare and context-specific.",
+      message:
+        "Bounce, wobble, elastic, or strong overshoot easing should be rare and context-specific.",
       patterns: [
         /\banimate-bounce\b|\b(?:bounce|elastic|wobble|jiggle)\b/gi,
         /cubic-bezier\(\s*[-\d.]+\s*,\s*(?:-\d|1\.[1-9]|[2-9])[^)]*\)/gi,
@@ -267,28 +290,36 @@ function rules() {
       id: "marketing-buzzword",
       category: "slop",
       severity: "P3",
-      message: "Generic marketing copy weakens trust. Replace with the literal product action or outcome.",
-      patterns: [/\b(?:streamline|empower|supercharge|world-class|enterprise-grade|next-generation|cutting-edge|seamless|revolutionary)\b/gi],
+      message:
+        "Generic marketing copy weakens trust. Replace with the literal product action or outcome.",
+      patterns: [
+        /\b(?:streamline|empower|supercharge|world-class|enterprise-grade|next-generation|cutting-edge|seamless|revolutionary)\b/gi,
+      ],
     },
     {
       id: "scaffold-label",
       category: "slop",
       severity: "P3",
-      message: "Section/step labels used as visible scaffolding usually read as generated structure. Let the actual content label the sequence.",
+      message:
+        "Section/step labels used as visible scaffolding usually read as generated structure. Let the actual content label the sequence.",
       patterns: [/\b(?:SECTION|QUESTION|STAGE|PHASE|STEP|PASS)\s*(?:0?\d+|[IVX]+)\b/gi],
     },
     {
       id: "generic-placeholder-data",
       category: "slop",
       severity: "P2",
-      message: "Default names, companies, or lorem ipsum make the interface feel fake. Use domain-specific draft content or real fixtures.",
-      patterns: [/\b(?:John Doe|Jane Doe|Jane Smith|Acme Corp|Lorem ipsum|Foo Bar|Example Inc\.?|Nexus Platform|SmartFlow)\b/gi],
+      message:
+        "Default names, companies, or lorem ipsum make the interface feel fake. Use domain-specific draft content or real fixtures.",
+      patterns: [
+        /\b(?:John Doe|Jane Doe|Jane Smith|Acme Corp|Lorem ipsum|Foo Bar|Example Inc\.?|Nexus Platform|SmartFlow)\b/gi,
+      ],
     },
     {
       id: "fake-product-preview",
       category: "slop",
       severity: "P2",
-      message: "Establish whether this preview is a real component, intentional illustration, skeleton or unsupported product claim before changing it.",
+      message:
+        "Establish whether this preview is a real component, intentional illustration, skeleton or unsupported product claim before changing it.",
       patterns: [
         /\b(?:fake|mock|placeholder)[-_ ]*(?:dashboard|terminal|browser|screenshot|preview)\b/gi,
         /class(?:Name)?=["'][^"']*(?:browser|terminal|dashboard|screenshot|preview)[^"']*["'][\s\S]{0,900}class(?:Name)?=["'][^"']*(?:skeleton|line|bar|dot|row)[^"']*["']/gi,
@@ -298,7 +329,8 @@ function rules() {
       id: "fake-version-metadata",
       category: "slop",
       severity: "P3",
-      message: "Verify whether version, branch, sync or build text is real and useful. A keyword match cannot establish fabricated or decorative metadata.",
+      message:
+        "Verify whether version, branch, sync or build text is real and useful. A keyword match cannot establish fabricated or decorative metadata.",
       patterns: [
         /\b(?:last\s+sync|synced|branch|commit|build|main)\b[\s\S]{0,80}\b(?:v?\d+\.\d+(?:\.\d+)?(?:[-.][\w.]+)?|[0-9a-f]{7,})\b/gi,
       ],
@@ -309,7 +341,8 @@ function rules() {
       severity: "P2",
       classification: "objective",
       confidence: "high",
-      message: "A broad transition is declared. Check which properties actually change; use explicit properties when they prevent unintended motion or cost.",
+      message:
+        "A broad transition is declared. Check which properties actually change; use explicit properties when they prevent unintended motion or cost.",
       patterns: [/\btransition-all\b|transition\s*:\s*all\b/gi],
     },
     {
@@ -318,7 +351,8 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "medium",
-      message: "Layout-property transitions can cause jank. Prefer transform/opacity or a deliberate layout technique.",
+      message:
+        "Layout-property transitions can cause jank. Prefer transform/opacity or a deliberate layout technique.",
       patterns: [
         /transition(?:-property)?\s*:\s*[^;\n]*(?:width|height|padding|margin|top|left|right|bottom)/gi,
         /\btransition-\[(?:width|height|padding|margin|top|left|right|bottom)[^\]]*\]/gi,
@@ -330,7 +364,8 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "medium",
-      message: "Inspect the actual trajectory and responsiveness. An easing name alone does not establish delay or a wrong transition.",
+      message:
+        "Inspect the actual trajectory and responsiveness. An easing name alone does not establish delay or a wrong transition.",
       patterns: [
         /(?:transition(?:-timing-function)?|animation(?:-timing-function)?)\s*:[^;\n]*(?<![\w-])ease-in(?!-out|\w)/gi,
         /\bease-in(?!-out)\b/gi,
@@ -342,7 +377,8 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "medium",
-      message: "Inspect origin, silhouette, clipping and reduced motion. Choose a start scale for this transition rather than applying a fixed recipe.",
+      message:
+        "Inspect origin, silhouette, clipping and reduced motion. Choose a start scale for this transition rather than applying a fixed recipe.",
       patterns: [
         /scale(?:3d|X|Y)?\(\s*0(?:\.0+)?(?:\s|,|\))/gi,
         /\bscale-0\b|\bscale-\[0(?:\.0+)?\]/gi,
@@ -352,7 +388,8 @@ function rules() {
       id: "center-origin-anchored-motion",
       category: "motion",
       severity: "P2",
-      message: "Check whether the origin explains the surface's relationship to its trigger, respecting actual placement and design intent.",
+      message:
+        "Check whether the origin explains the surface's relationship to its trigger, respecting actual placement and design intent.",
       patterns: [
         /(?:popover|dropdown|tooltip|menu)[\s\S]{0,260}(?:transform-origin|transformOrigin)\s*:?\s*["']?center/gi,
         /(?:transform-origin|transformOrigin)\s*:?\s*["']?center[\s\S]{0,260}(?:popover|dropdown|tooltip|menu)/gi,
@@ -362,7 +399,8 @@ function rules() {
       id: "keyframes-dynamic-ui",
       category: "motion",
       severity: "P2",
-      message: "Verify interruption and reversal in the real component. Syntax alone does not establish snapping; keyframes, transitions and springs need lifecycle handling.",
+      message:
+        "Verify interruption and reversal in the real component. Syntax alone does not establish snapping; keyframes, transitions and springs need lifecycle handling.",
       patterns: [
         /@keyframes[\s\S]{0,1200}(?:toast|toggle|switch|drawer|popover|dropdown|menu)/gi,
         /(?:toast|toggle|switch|drawer|popover|dropdown|menu)[\s\S]{0,1200}@keyframes/gi,
@@ -382,7 +420,8 @@ function rules() {
       id: "framer-motion-shorthand-risk",
       category: "motion",
       severity: "P2",
-      message: "Check the installed Motion version and rendering path. Compare transform strategies only when profiling identifies an acceleration or responsiveness issue.",
+      message:
+        "Check the installed Motion version and rendering path. Compare transform strategies only when profiling identifies an acceleration or responsiveness issue.",
       patterns: [
         /<motion\.[\w.]+[\s\S]{0,500}(?:animate|initial|exit)=\{\{[\s\S]{0,220}\b(?:x|y|scale)\s*:/gi,
       ],
@@ -391,7 +430,8 @@ function rules() {
       id: "parent-css-var-transform-risk",
       category: "motion",
       severity: "P2",
-      message: "Driving many child transforms through parent CSS variables can cause style recalculation. Prefer direct transform writes on the moving element.",
+      message:
+        "Driving many child transforms through parent CSS variables can cause style recalculation. Prefer direct transform writes on the moving element.",
       patterns: [
         /(?:document\.documentElement|document\.body|parentElement|container|root)\.style\.setProperty\(\s*["']--(?:(?:x|y|translate|transform|drag|swipe|motion|offset)(?:[-_][\w-]+)?|[\w-]+[-_](?:x|y|translate|transform|drag|swipe|motion|offset)(?:[-_][\w-]+)?)/gi,
       ],
@@ -400,7 +440,8 @@ function rules() {
       id: "layout-read-write-risk",
       category: "performance",
       severity: "P2",
-      message: "Nearby reads and writes are a profiling lead. A forced-layout claim needs an invalidation/read sequence or trace, not proximity alone.",
+      message:
+        "Nearby reads and writes are a profiling lead. A forced-layout claim needs an invalidation/read sequence or trace, not proximity alone.",
       patterns: [
         /(?:getBoundingClientRect|offset(?:Height|Width|Top|Left)|scroll(?:Top|Left|Height|Width)|client(?:Height|Width))[\s\S]{0,360}(?:style\.|classList\.|set[A-Z]\w*\(|setState\()/gi,
         /(?:style\.|classList\.|set[A-Z]\w*\(|setState\()[\s\S]{0,360}(?:getBoundingClientRect|offset(?:Height|Width|Top|Left)|scroll(?:Top|Left|Height|Width)|client(?:Height|Width))/gi,
@@ -412,7 +453,8 @@ function rules() {
       severity: "P2",
       classification: "objective",
       confidence: "high",
-      message: "Broad or layout-property will-change hints need justification. Check actual animation, layers and memory effects before attributing a cost.",
+      message:
+        "Broad or layout-property will-change hints need justification. Check actual animation, layers and memory effects before attributing a cost.",
       patterns: [
         /will-change\s*:\s*(?:all|width|height|top|left|right|bottom|padding|margin)/gi,
         /\bwill-change-\[(?:all|width|height|top|left|right|bottom|padding|margin)[^\]]*\]/gi,
@@ -422,7 +464,8 @@ function rules() {
       id: "expensive-effect-list-risk",
       category: "performance",
       severity: "P3",
-      message: "Filters, backdrop blur, and large shadows inside repeated rows/cards can become expensive. Verify runtime cost.",
+      message:
+        "Filters, backdrop blur, and large shadows inside repeated rows/cards can become expensive. Verify runtime cost.",
       patterns: [
         /(?:map\(|v-for|each\s*\(|For\s+each)[\s\S]{0,900}(?:backdrop-filter|backdrop-blur|filter\s*:|drop-shadow|box-shadow\s*:[^;\n]*(?:2[4-9]|[3-9]\d)px)/gi,
       ],
@@ -442,14 +485,16 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "low",
-      message: "Image props are spread without an explicit alt, so static analysis cannot prove the accessible name contract.",
+      message:
+        "Image props are spread without an explicit alt, so static analysis cannot prove the accessible name contract.",
       patterns: [/<img\b(?![^>]*\balt\s*=)(?=[^>]*\{\s*\.\.\.)[^>]*>/gi],
     },
     {
       id: "missing-img-dimensions",
       category: "performance",
       severity: "P2",
-      message: "Images without width/height or intrinsic sizing can cause layout shift. Reserve space or use framework image primitives.",
+      message:
+        "Images without width/height or intrinsic sizing can cause layout shift. Reserve space or use framework image primitives.",
       patterns: [/<img\b(?![^>]*\bwidth=)(?![^>]*\bheight=)[^>]*\bsrc=/gi],
     },
     {
@@ -476,8 +521,11 @@ function rules() {
       severity: "P1",
       classification: "objective",
       confidence: "high",
-      message: "A truly empty button has no accessible name. Add visible text or an explicit accessible-name attribute.",
-      patterns: [/<button\b(?![^>]*(?:aria-label|aria-labelledby|title)\s*=)(?![^>]*\{\s*\.\.\.)[^>]*>\s*<\/button>/gi],
+      message:
+        "A truly empty button has no accessible name. Add visible text or an explicit accessible-name attribute.",
+      patterns: [
+        /<button\b(?![^>]*(?:aria-label|aria-labelledby|title)\s*=)(?![^>]*\{\s*\.\.\.)[^>]*>\s*<\/button>/gi,
+      ],
     },
     {
       id: "button-name-spread-unknown",
@@ -485,8 +533,11 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "low",
-      message: "Button props are spread without visible content or an explicit name, so static analysis cannot prove the accessible-name contract.",
-      patterns: [/<button\b(?![^>]*(?:aria-label|aria-labelledby|title)\s*=)(?=[^>]*\{\s*\.\.\.)[^>]*>\s*<\/button>/gi],
+      message:
+        "Button props are spread without visible content or an explicit name, so static analysis cannot prove the accessible-name contract.",
+      patterns: [
+        /<button\b(?![^>]*(?:aria-label|aria-labelledby|title)\s*=)(?=[^>]*\{\s*\.\.\.)[^>]*>\s*<\/button>/gi,
+      ],
     },
     {
       id: "button-name-risk",
@@ -494,7 +545,8 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "medium",
-      message: "An icon-only button may derive its name from rendered icon content. Confirm the computed accessible name at runtime.",
+      message:
+        "An icon-only button may derive its name from rendered icon content. Confirm the computed accessible name at runtime.",
       patterns: [
         /<button\b(?![^>]*(?:aria-label|aria-labelledby|title)\s*=)[^>]*>\s*(?:<svg\b[^>]*\/>|<svg\b[\s\S]*?<\/svg>|<(?:Icon|[A-Z][\w.]*Icon)\b[^>]*\/?>)\s*<\/button>/gi,
       ],
@@ -508,7 +560,8 @@ function rules() {
       severity: "P2",
       classification: "advisory",
       confidence: "medium",
-      message: "A div/span handler may be a custom control or event delegation. Confirm semantics, focus, and keyboard behavior in context.",
+      message:
+        "A div/span handler may be a custom control or event delegation. Confirm semantics, focus, and keyboard behavior in context.",
       patterns: [
         /<(?:div|span)\b(?=[^>]*\bon(?:Click|PointerDown|MouseDown)=)(?![^>]*\brole\s*=\s*["'](?:button|link|checkbox|radio|switch|menuitem(?:checkbox|radio)?|option|tab)["'])[^>]*>/gi,
       ],
@@ -519,7 +572,8 @@ function rules() {
       severity: "P1",
       classification: "objective",
       confidence: "high",
-      message: "An explicit interactive role with a pointer handler needs both focusability and keyboard activation.",
+      message:
+        "An explicit interactive role with a pointer handler needs both focusability and keyboard activation.",
       patterns: [
         /<(?:div|span)\b(?=[^>]*\bon(?:Click|PointerDown|MouseDown)=)(?=[^>]*\brole\s*=\s*["'](?:button|link|checkbox|radio|switch|menuitem(?:checkbox|radio)?|option|tab)["'])(?![^>]*\{\s*\.\.\.)(?![^>]*\btabIndex\s*=)[^>]*>/gi,
         /<(?:div|span)\b(?=[^>]*\bon(?:Click|PointerDown|MouseDown)=)(?=[^>]*\brole\s*=\s*["'](?:button|link|checkbox|radio|switch|menuitem(?:checkbox|radio)?|option|tab)["'])(?![^>]*\{\s*\.\.\.)(?![^>]*\bonKey(?:Down|Up)\s*=)[^>]*>/gi,
@@ -529,14 +583,16 @@ function rules() {
       id: "nowrap-risk",
       category: "resilience",
       severity: "P2",
-      message: "No-wrap text can overflow. Confirm truncation, wrapping, or scroll affordance exists.",
+      message:
+        "No-wrap text can overflow. Confirm truncation, wrapping, or scroll affordance exists.",
       patterns: [/\bwhitespace-nowrap\b|white-space\s*:\s*nowrap/gi],
     },
     {
       id: "fixed-width-mobile-risk",
       category: "resilience",
       severity: "P2",
-      message: "Large fixed widths can break small viewports. Use responsive constraints or overflow affordances.",
+      message:
+        "Large fixed widths can break small viewports. Use responsive constraints or overflow affordances.",
       patterns: [
         /\bwidth\s*:\s*(?:[4-9]\d{2,}|\d{4,})px/gi,
         /\b(?:w|min-w|max-w)-\[(?:[4-9]\d{2,}|\d{4,})px\]/gi,
@@ -546,28 +602,32 @@ function rules() {
       id: "tiny-text",
       category: "quality",
       severity: "P2",
-      message: "Inspect small text at its real role, rendered size and supported scaling. A font-size match alone does not establish unreadable body copy.",
+      message:
+        "Inspect small text at its real role, rendered size and supported scaling. A font-size match alone does not establish unreadable body copy.",
       patterns: [/font-size\s*:\s*(?:[0-9]|1[01])px|\btext-\[(?:[0-9]|1[01])px\]/gi],
     },
     {
       id: "all-caps-body",
       category: "quality",
       severity: "P3",
-      message: "Check text length, role, product voice and rendered legibility. Uppercase alone is not a defect.",
+      message:
+        "Check text length, role, product voice and rendered legibility. Uppercase alone is not a defect.",
       patterns: [/text-transform\s*:\s*uppercase|\buppercase\b/gi],
     },
     {
       id: "z-index-overlay-risk",
       category: "quality",
       severity: "P3",
-      message: "Very high z-index values can signal overlay wars. Check stacking context and focus/fixed layers.",
+      message:
+        "Very high z-index values can signal overlay wars. Check stacking context and focus/fixed layers.",
       patterns: [/z-index\s*:\s*(?:[1-9]\d{3,}|999)|\bz-\[(?:[1-9]\d{3,}|999)\]/gi],
     },
     {
       id: "hardcoded-color-drift",
       category: "design-system",
       severity: "P3",
-      message: "Repeated literal colors can drift from tokens. Prefer semantic tokens when a design system exists.",
+      message:
+        "Repeated literal colors can drift from tokens. Prefer semantic tokens when a design system exists.",
       patterns: [/(?:color|background|border(?:-color)?)\s*:\s*#[0-9a-f]{3,8}\b/gi],
     },
   ];
@@ -579,22 +639,25 @@ function runPatternRules(file, text) {
   const managedOptions = managedListboxOptions(source);
   const suppressTestP1 = isTestFixture(file) && !options.includeTestFixtures;
   for (const rule of RULES) {
-    if (suppressTestP1 && rule.severity === "P1" && ruleClassification(rule) === "objective") continue;
+    if (suppressTestP1 && rule.severity === "P1" && ruleClassification(rule) === "objective")
+      continue;
     for (const pattern of rule.patterns) {
       pattern.lastIndex = 0;
       let match;
       while ((match = pattern.exec(source))) {
         const snippet = text.slice(match.index, match.index + match[0].length);
         if (rule.matchFilter && !rule.matchFilter(snippet)) continue;
-        const findingRule = rule.id === "interactive-role-contract" && managedOptions.has(match.index)
-          ? {
-              ...rule,
-              severity: "P2",
-              classification: "advisory",
-              confidence: "medium",
-              message: "This option declares ancestor-managed focus and keyboard handling. Verify the listbox interaction; missing local handlers alone do not prove a defect.",
-            }
-          : rule;
+        const findingRule =
+          rule.id === "interactive-role-contract" && managedOptions.has(match.index)
+            ? {
+                ...rule,
+                severity: "P2",
+                classification: "advisory",
+                confidence: "medium",
+                message:
+                  "This option declares ancestor-managed focus and keyboard handling. Verify the listbox interaction; missing local handlers alone do not prove a defect.",
+              }
+            : rule;
         out.push(toFinding(findingRule, file, text, match.index, snippet));
         if (match.index === pattern.lastIndex) pattern.lastIndex += 1;
       }
@@ -623,7 +686,10 @@ function managedListboxOptions(source) {
         /\bonkey(?:down|up)\s*=/i.test(opening)
       : inherited;
     if (inherited && /\brole\s*=\s*["']option["']/i.test(opening)) offsets.add(match.index);
-    if (!/\/\s*>$/.test(opening) && !/^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag)) {
+    if (
+      !/\/\s*>$/.test(opening) &&
+      !/^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag)
+    ) {
       stack.push({ tag, managed });
     }
   }
@@ -634,7 +700,9 @@ function runFileRules(file, text) {
   const out = [];
   const source = maskComments(text);
   const hasMotion =
-    /@keyframes\b|animation(?:-name)?\s*:|\banimate-[\w-]+\b|\btransition(?:-\[|:|-property)?/.test(source);
+    /@keyframes\b|animation(?:-name)?\s*:|\banimate-[\w-]+\b|\btransition(?:-\[|:|-property)?/.test(
+      source,
+    );
   const hasReducedMotion = /prefers-reduced-motion/.test(source);
   if (hasMotion && !hasReducedMotion) {
     out.push(
@@ -645,18 +713,28 @@ function runFileRules(file, text) {
           severity: "P2",
           classification: "advisory",
           confidence: "low",
-          message: "Motion-heavy files need a reduced-motion path or a documented reason it is not required.",
+          message:
+            "Motion-heavy files need a reduced-motion path or a documented reason it is not required.",
         },
         file,
         text,
-        Math.max(0, source.search(/@keyframes\b|animation(?:-name)?\s*:|\banimate-[\w-]+\b|\btransition(?:-\[|:|-property)?/)),
+        Math.max(
+          0,
+          source.search(
+            /@keyframes\b|animation(?:-name)?\s*:|\banimate-[\w-]+\b|\btransition(?:-\[|:|-property)?/,
+          ),
+        ),
         "motion without prefers-reduced-motion",
       ),
     );
   }
 
-  const hasTranslucentMaterial = /\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i.test(source);
-  const hasTransparencyFallback = /prefers-reduced-transparency|prefers-contrast|forced-colors/i.test(source);
+  const hasTranslucentMaterial =
+    /\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i.test(
+      source,
+    );
+  const hasTransparencyFallback =
+    /prefers-reduced-transparency|prefers-contrast|forced-colors/i.test(source);
   if (hasTranslucentMaterial && !hasTransparencyFallback) {
     out.push(
       toFinding(
@@ -666,11 +744,17 @@ function runFileRules(file, text) {
           severity: "P2",
           classification: "advisory",
           confidence: "low",
-          message: "Blurred/translucent chrome needs a solid or higher-contrast fallback when it carries structure or text.",
+          message:
+            "Blurred/translucent chrome needs a solid or higher-contrast fallback when it carries structure or text.",
         },
         file,
         text,
-        Math.max(0, source.search(/\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i)),
+        Math.max(
+          0,
+          source.search(
+            /\bbackdrop-blur\b|backdrop-filter\s*:\s*blur\(|backdropFilter\s*:?\s*["']?[^;"'\n]*blur\(/i,
+          ),
+        ),
         "translucent material without prefers-reduced-transparency, prefers-contrast, or forced-colors fallback",
       ),
     );
@@ -684,7 +768,8 @@ function runFileRules(file, text) {
           id: "will-change-mass-layering",
           category: "performance",
           severity: "P2",
-          message: "Many will-change hints in one file can create excessive layers. Keep hints sparse and justified.",
+          message:
+            "Many will-change hints in one file can create excessive layers. Keep hints sparse and justified.",
         },
         file,
         text,
@@ -694,8 +779,12 @@ function runFileRules(file, text) {
     );
   }
 
-  const hasHoverMotion = /(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i.test(source);
-  const hasHoverGate = /@media\s*\(\s*hover\s*:\s*hover\s*\)\s*and\s*\(\s*pointer\s*:\s*fine\s*\)/i.test(source);
+  const hasHoverMotion =
+    /(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i.test(
+      source,
+    );
+  const hasHoverGate =
+    /@media\s*\(\s*hover\s*:\s*hover\s*\)\s*and\s*\(\s*pointer\s*:\s*fine\s*\)/i.test(source);
   if (hasHoverMotion && !hasHoverGate) {
     out.push(
       toFinding(
@@ -703,19 +792,29 @@ function runFileRules(file, text) {
           id: "ungated-hover-motion",
           category: "motion",
           severity: "P2",
-          message: "Hover motion should be gated to hover-capable fine pointers so touch users do not get hidden or accidental affordances.",
+          message:
+            "Hover motion should be gated to hover-capable fine pointers so touch users do not get hidden or accidental affordances.",
         },
         file,
         text,
-        Math.max(0, source.search(/(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i)),
+        Math.max(
+          0,
+          source.search(
+            /(?::hover|hover:)[\s\S]{0,220}(?:transform|scale|translate|rotate|animation|transition)/i,
+          ),
+        ),
         "hover motion without @media (hover: hover) and (pointer: fine)",
       ),
     );
   }
 
   const hasPointerGesture =
-    /\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i.test(source) &&
-    /\b(?:client[XY]|page[XY]|screen[XY]|movement[XY]|translate[XY]?|transform|drag|swipe|velocity)\b/i.test(source);
+    /\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i.test(
+      source,
+    ) &&
+    /\b(?:client[XY]|page[XY]|screen[XY]|movement[XY]|translate[XY]?|transform|drag|swipe|velocity)\b/i.test(
+      source,
+    );
   if (hasPointerGesture && !/setPointerCapture\b/i.test(source)) {
     out.push(
       toFinding(
@@ -723,18 +822,29 @@ function runFileRules(file, text) {
           id: "gesture-missing-pointer-capture",
           category: "motion",
           severity: "P3",
-          message: "Pointer-driven drag/swipe code should usually capture the pointer after drag intent so motion survives leaving bounds.",
+          message:
+            "Pointer-driven drag/swipe code should usually capture the pointer after drag intent so motion survives leaving bounds.",
         },
         file,
         text,
-        Math.max(0, source.search(/\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i)),
+        Math.max(
+          0,
+          source.search(
+            /\bonPointer(?:Down|Move|Up|Cancel)\b|addEventListener\(\s*["']pointer(?:down|move|up|cancel)["']|PointerEvent/i,
+          ),
+        ),
         "pointer gesture without setPointerCapture",
       ),
     );
   }
 
-  const scrollRegionIndex = source.search(/overflow(?:-[xy])?\s*:\s*(?:auto|scroll)|\boverflow-(?:auto|scroll|x-auto|x-scroll|y-auto|y-scroll)\b/i);
-  const hasScrollbarTreatment = /scrollbar-(?:width|color)\s*:|::-(?:webkit-)?scrollbar|\bscrollbar-(?:thin|none)\b/i.test(source);
+  const scrollRegionIndex = source.search(
+    /overflow(?:-[xy])?\s*:\s*(?:auto|scroll)|\boverflow-(?:auto|scroll|x-auto|x-scroll|y-auto|y-scroll)\b/i,
+  );
+  const hasScrollbarTreatment =
+    /scrollbar-(?:width|color)\s*:|::-(?:webkit-)?scrollbar|\bscrollbar-(?:thin|none)\b/i.test(
+      source,
+    );
   if (scrollRegionIndex >= 0 && !hasScrollbarTreatment) {
     out.push(
       toFinding(
@@ -744,7 +854,8 @@ function runFileRules(file, text) {
           severity: "P2",
           classification: "advisory",
           confidence: "medium",
-          message: "A declared scroll region has no local scrollbar treatment. Inspect native or shared styling for visibility, visual fit, and input behavior. Native appearance alone is not a defect; add custom treatment only for a demonstrated mismatch or explicit brief.",
+          message:
+            "A declared scroll region has no local scrollbar treatment. Inspect native or shared styling for visibility, visual fit, and input behavior. Native appearance alone is not a defect; add custom treatment only for a demonstrated mismatch or explicit brief.",
         },
         file,
         text,
@@ -831,12 +942,18 @@ function validateRuleCatalog(catalog) {
   for (const rule of catalog) {
     const classification = ruleClassification(rule);
     const confidence = rule.confidence ?? (rule.category === "slop" ? "low" : "medium");
-    if (!rule.id || ids.has(rule.id)) throw new Error(`Detector rule id must be unique: ${rule.id || "<missing>"}`);
-    if (!Object.hasOwn(severityRank, rule.severity)) throw new Error(`Invalid severity for detector rule ${rule.id}`);
-    if (!classifications.has(classification)) throw new Error(`Invalid classification for detector rule ${rule.id}`);
-    if (!confidenceLevels.has(confidence)) throw new Error(`Invalid confidence for detector rule ${rule.id}`);
-    if (!Array.isArray(rule.patterns) || !rule.patterns.length) throw new Error(`Detector rule ${rule.id} needs a pattern`);
-    if (rule.provider) throw new Error(`Provider stereotypes require a calibrated corpus: ${rule.id}`);
+    if (!rule.id || ids.has(rule.id))
+      throw new Error(`Detector rule id must be unique: ${rule.id || "<missing>"}`);
+    if (!Object.hasOwn(severityRank, rule.severity))
+      throw new Error(`Invalid severity for detector rule ${rule.id}`);
+    if (!classifications.has(classification))
+      throw new Error(`Invalid classification for detector rule ${rule.id}`);
+    if (!confidenceLevels.has(confidence))
+      throw new Error(`Invalid confidence for detector rule ${rule.id}`);
+    if (!Array.isArray(rule.patterns) || !rule.patterns.length)
+      throw new Error(`Detector rule ${rule.id} needs a pattern`);
+    if (rule.provider)
+      throw new Error(`Provider stereotypes require a calibrated corpus: ${rule.id}`);
     if (rule.category === "slop" && classification !== "advisory") {
       throw new Error(`Taste rule ${rule.id} must remain advisory`);
     }
@@ -863,7 +980,8 @@ function maskComments(text) {
 
   const isEscapedAt = (position) => {
     let slashCount = 0;
-    for (let cursor = position - 1; cursor >= 0 && text[cursor] === "\\"; cursor -= 1) slashCount += 1;
+    for (let cursor = position - 1; cursor >= 0 && text[cursor] === "\\"; cursor -= 1)
+      slashCount += 1;
     return slashCount % 2 === 1;
   };
 
@@ -986,7 +1104,11 @@ function parseArgs(args) {
     const inlineValue = equalsIndex === -1 ? undefined : arg.slice(equalsIndex + 1);
     const nextValue = () => {
       const value = inlineValue ?? args[i + 1];
-      if (typeof value !== "string" || !value.trim() || (inlineValue === undefined && value.startsWith("--"))) {
+      if (
+        typeof value !== "string" ||
+        !value.trim() ||
+        (inlineValue === undefined && value.startsWith("--"))
+      ) {
         console.error(`${name} requires a value.`);
         process.exit(2);
       }
@@ -1070,7 +1192,9 @@ function gitChangedFiles(scanTargets) {
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
       });
-    const anchors = scanTargets.length ? scanTargets.map((target) => path.resolve(target)) : [process.cwd()];
+    const anchors = scanTargets.length
+      ? scanTargets.map((target) => path.resolve(target))
+      : [process.cwd()];
     const roots = new Set(
       anchors.map((anchor) => {
         const cwd = fs.statSync(anchor).isDirectory() ? anchor : path.dirname(anchor);
@@ -1129,7 +1253,9 @@ function validateOutputPath(output, inputFiles) {
     try {
       const stat = fs.lstatSync(current);
       if (stat.isSymbolicLink()) {
-        console.error(`Refusing detector output through a symbolic link, junction, or reparse point: ${current}`);
+        console.error(
+          `Refusing detector output through a symbolic link, junction, or reparse point: ${current}`,
+        );
         process.exit(2);
       }
       if (current === outputPath && stat.isDirectory()) {
@@ -1146,7 +1272,11 @@ function validateOutputPath(output, inputFiles) {
 
   const canonicalOutput = canonicalPlannedPath(outputPath);
   const overlapsInput = inputFiles.some((input) => {
-    if (normalizeAbsolutePath(fs.realpathSync.native(input)) === normalizeAbsolutePath(canonicalOutput)) return true;
+    if (
+      normalizeAbsolutePath(fs.realpathSync.native(input)) ===
+      normalizeAbsolutePath(canonicalOutput)
+    )
+      return true;
     return samePhysicalFile(outputPath, input);
   });
   if (overlapsInput) {
@@ -1168,7 +1298,9 @@ function canonicalPlannedPath(value) {
 }
 
 function determinePathBase(scanTargets) {
-  const directories = scanTargets.map((target) => (fs.statSync(target).isDirectory() ? target : path.dirname(target)));
+  const directories = scanTargets.map((target) =>
+    fs.statSync(target).isDirectory() ? target : path.dirname(target),
+  );
   const gitRoots = directories.map((directory) => tryGitRoot(directory));
   if (
     gitRoots.every(Boolean) &&
@@ -1207,7 +1339,10 @@ function commonDirectory(directories) {
 
 function isWithin(base, candidate) {
   const relative = path.relative(base, candidate);
-  return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
+  return (
+    relative === "" ||
+    (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))
+  );
 }
 
 function reportPath(file) {
@@ -1233,7 +1368,8 @@ function loadFindingMultiset(file) {
 function fingerprintBaseFromStoredItem(item) {
   if (typeof item === "string") return fingerprintBaseFromString(item);
   if (!item || typeof item !== "object") return null;
-  if (item.id && item.file !== undefined && item.snippet !== undefined) return fingerprintBase(item);
+  if (item.id && item.file !== undefined && item.snippet !== undefined)
+    return fingerprintBase(item);
   return typeof item.fingerprint === "string" ? fingerprintBaseFromString(item.fingerprint) : null;
 }
 

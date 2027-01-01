@@ -12,17 +12,17 @@ Read the first viewport without consulting source. Name the three elements with 
 
 Select probes that can change the verdict. Inspect broad structure first, then repeated components and optical detail. Do not stop at the first visible CSS defect.
 
-| Mechanism | Probe | Evidence to seek |
-|---|---|---|
-| Attention competition | Which decoration, summary, warning, or secondary action wins over the current object or next decision? | Actual viewport; competing regions; what the user must search for or scroll past |
-| Broken grouping | Do proximity, enclosure, headings, and alignment imply the same relationships? Can comparable values be scanned without zigzagging? | Repeated rows, column anchors, one boundary where unrelated items look related |
-| Information debt | What must the user remember, infer, calculate, or open elsewhere to act? | Missing units, time range, ownership, selected scope, consequence, or decision evidence |
-| Action ambiguity | Before committing, can the user tell what will happen, to which object, and whether it can be reversed? | Literal label, target, selected items, action rank, recovery affordance |
-| State contradiction | Do visible content, enabled controls, status, and actual data agree during change? | Action and assertion through pending, failure, stale data, retry, or out-of-order completion |
-| Fragile fit | What realistic content or container change breaks this structure? | Long names, nonzero counts, missing media, zoom, dense rows, supported narrow layout |
-| Interaction exclusion | Can the same job be completed with the applicable input methods? | Names, focus order/return, keyboard action, scroll ownership, non-color state cues |
-| Weak visual system | Which repeated mismatch makes the surface harder to read or visibly unfinished? | Type roles, contrast roles, control heights, baselines, spacing relationships, asset crops, icon family |
-| Product mismatch | Is the interface organized around its actual object and workflow, or around generic feature boxes? | Space given to artifact versus chrome, order of decisions, context-specific costly state |
+| Mechanism             | Probe                                                                                                                               | Evidence to seek                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Attention competition | Which decoration, summary, warning, or secondary action wins over the current object or next decision?                              | Actual viewport; competing regions; what the user must search for or scroll past                        |
+| Broken grouping       | Do proximity, enclosure, headings, and alignment imply the same relationships? Can comparable values be scanned without zigzagging? | Repeated rows, column anchors, one boundary where unrelated items look related                          |
+| Information debt      | What must the user remember, infer, calculate, or open elsewhere to act?                                                            | Missing units, time range, ownership, selected scope, consequence, or decision evidence                 |
+| Action ambiguity      | Before committing, can the user tell what will happen, to which object, and whether it can be reversed?                             | Literal label, target, selected items, action rank, recovery affordance                                 |
+| State contradiction   | Do visible content, enabled controls, status, and actual data agree during change?                                                  | Action and assertion through pending, failure, stale data, retry, or out-of-order completion            |
+| Fragile fit           | What realistic content or container change breaks this structure?                                                                   | Long names, nonzero counts, missing media, zoom, dense rows, supported narrow layout                    |
+| Interaction exclusion | Can the same job be completed with the applicable input methods?                                                                    | Names, focus order/return, keyboard action, scroll ownership, non-color state cues                      |
+| Weak visual system    | Which repeated mismatch makes the surface harder to read or visibly unfinished?                                                     | Type roles, contrast roles, control heights, baselines, spacing relationships, asset crops, icon family |
+| Product mismatch      | Is the interface organized around its actual object and workflow, or around generic feature boxes?                                  | Space given to artifact versus chrome, order of decisions, context-specific costly state                |
 
 When a repair hides decision information, changes interruption/recovery, or automates a choice, use [experience quality](experience-quality.md) to trace shifted effort and lasting effects. A smaller screen, faster acknowledgement, or higher acceptance rate can conceal a worse task outcome.
 

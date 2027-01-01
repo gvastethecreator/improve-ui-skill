@@ -1,8 +1,8 @@
 # Surgery log
 
 | Severity | Symptom/impact | Cause | Repair | File/area | Evidence ID |
-|---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| -------- | -------------- | ----- | ------ | --------- | ----------- |
+|          |                |       |        |           |             |
 
 ## Preservation check
 
@@ -13,9 +13,9 @@
 
 ## Iterations
 
-| Pass | Main result | Edge result | Objective gate | Decision |
-|---|---|---|---|---|
-| 1 |  |  |  | `continue | stop | blocked` |
+| Pass | Main result | Edge result | Objective gate | Decision  |
+| ---- | ----------- | ----------- | -------------- | --------- |
+| 1    |             |             |                | `continue | stop | blocked` |
 
 ## Closeout
 

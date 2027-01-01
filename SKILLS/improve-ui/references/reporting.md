@@ -28,9 +28,9 @@ Manifest is source of truth. Generate both views in one command. Never hand-edit
 
 Bundled generator:
 
-~~~powershell
+```powershell
 node "<skill-root>/scripts/generate-design-report.mjs" --manifest output/improve-ui/<slug>/report-manifest.json --out output/improve-ui/<slug>/report.html --strict-assets
-~~~
+```
 
 Writes `report.md` and `report.html` from the same normalized manifest. Alternate: `--markdown-out <path.md>`.
 
@@ -38,9 +38,9 @@ Before writing, the generator rejects outputs that alias the input manifest, sou
 
 Harness emits `report.md`, `report-assets/`, and `report.html` beside `review.json` and its `README.md`:
 
-~~~powershell
+```powershell
 node "<skill-root>/scripts/run-interface-review.mjs" --path <frontend-path> --url <local-url> --out output/improve-ui/<slug> --detail-capture
-~~~
+```
 
 Strict assets for the final dossier. Missing or corrupt capture: draft may show an explicit evidence placeholder and warning. Never let a broken-image icon masquerade as evidence.
 
@@ -58,7 +58,7 @@ Visual layout can stay the forensic dossier; information order changes by mode. 
 
 The generator accepts version 1. The examples below use synthetic content to illustrate the schema; they are not observed findings or study results.
 
-~~~json
+```json
 {
   "version": 1,
   "language": "es-AR",
@@ -76,9 +76,7 @@ The generator accepts version 1. The examples below use synthetic content to ill
     "primaryArtifact": "incident queue",
     "proofTarget": "triage at desktop and narrow viewport"
   },
-  "summary": [
-    "The redesign turns a card wall into a decision surface."
-  ],
+  "summary": ["The redesign turns a card wall into a decision surface."],
   "screenshots": [],
   "findings": [],
   "directions": [],
@@ -92,7 +90,7 @@ The generator accepts version 1. The examples below use synthetic content to ill
     "target": "local route"
   }
 }
-~~~
+```
 
 Text fields: plain text and line breaks, not trusted HTML. Generator escapes titles, findings, labels, metadata, and other user-controlled content.
 
@@ -104,7 +102,7 @@ blocker, P1, P2, P3, or info. Severity is dominant evidenced risk, not effort.
 
 ### Screenshots
 
-~~~json
+```json
 {
   "id": "before-default",
   "src": "screenshots/before-default.png",
@@ -133,7 +131,7 @@ blocker, P1, P2, P3, or info. Severity is dominant evidenced risk, not effort.
     }
   ]
 }
-~~~
+```
 
 Coordinates are percentages from screenshot top-left. Point: x and y. Box also supplies width and height. Values 0–100; boxes must stay inside the screenshot.
 
@@ -155,7 +153,7 @@ One marker, one literal subject. Split broad claims across focused crops or mult
 
 ### Findings
 
-~~~json
+```json
 {
   "id": "flat-priority",
   "severity": "P1",
@@ -167,13 +165,13 @@ One marker, one literal subject. Split broad claims across focused crops or mult
   "roast": "The command center is organized like a sticker collection.",
   "screenshotId": "before-default"
 }
-~~~
+```
 
 Every finding needs evidence, damage, cause, exact solution. Roast is optional and must be earned. screenshotId must reference a supplied screenshot.
 
 ### Directions
 
-~~~json
+```json
 {
   "name": "Incident spine",
   "status": "selected",
@@ -181,33 +179,33 @@ Every finding needs evidence, damage, cause, exact solution. Roast is optional a
   "signature": "Evidence is stitched directly into each escalation.",
   "why": "It matches the operator task and survives live updates."
 }
-~~~
+```
 
 Use selected, rejected, or explored. Directions must be incompatible at IA, composition, or interaction. Palette-only variations are not directions.
 
 ### Actions
 
-~~~json
+```json
 {
   "priority": "01",
   "title": "Rebuild the first viewport around incident priority",
   "detail": "Replace the equal panel matrix with an incident spine and one telemetry rail.",
   "proof": "In a defined triage task, check whether participants identify incident, owner, severity, and next action; record help, errors, and uncertainty."
 }
-~~~
+```
 
 Order moves by user damage. Do not pad to fixed number.
 
 ### Proof ledger
 
-~~~json
+```json
 {
   "label": "Recovery state",
   "status": "blocked",
   "detail": "No recovery fixture was supplied.",
   "artifact": "actions-recovery.json"
 }
-~~~
+```
 
 Use passed, failed, blocked, n/a, or unknown. Artifact can name a capture, command, route, state, source line, or test. Do not mark captured evidence as passed unless inspected or compared.
 

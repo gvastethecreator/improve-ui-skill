@@ -78,17 +78,23 @@ For progressive CSS entry, keep the normal state visible; use `@starting-style` 
 .popover:popover-open {
   opacity: 1;
   transform: translateY(0) scale(1);
-  transition: opacity 180ms ease-out, transform 180ms ease-out;
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
 
   @starting-style {
     opacity: 0;
-    transform: translateY(-4px) scale(.96);
+    transform: translateY(-4px) scale(0.96);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .popover:popover-open { transition: opacity 100ms linear; }
-  .popover:popover-open { transform: none; }
+  .popover:popover-open {
+    transition: opacity 100ms linear;
+  }
+  .popover:popover-open {
+    transform: none;
+  }
 }
 ```
 

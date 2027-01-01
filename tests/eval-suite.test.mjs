@@ -58,7 +58,9 @@ test("eval validator rejects ambiguous runtime-if-available evidence", () => {
 test("eval validator requires a pure diagnose read-only contract", () => {
   const directory = tempDir("improve-ui-evals-diagnose-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ contract }) => contract !== "pure-diagnose-read-only");
+  payload.scenarios = payload.scenarios.filter(
+    ({ contract }) => contract !== "pure-diagnose-read-only",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -69,7 +71,9 @@ test("eval validator requires a pure diagnose read-only contract", () => {
 test("eval validator requires a pure verify read-only contract", () => {
   const directory = tempDir("improve-ui-evals-verify-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ contract }) => contract !== "pure-verify-read-only");
+  payload.scenarios = payload.scenarios.filter(
+    ({ contract }) => contract !== "pure-verify-read-only",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -102,7 +106,9 @@ test("eval validator requires a native UI negative routing contract", () => {
 test("eval validator requires a specialist renderer game or 3D negative contract", () => {
   const directory = tempDir("improve-ui-evals-renderer-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ contract }) => contract !== "specialist-renderer-game-3d-negative");
+  payload.scenarios = payload.scenarios.filter(
+    ({ contract }) => contract !== "specialist-renderer-game-3d-negative",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -122,14 +128,22 @@ for (const contract of ["native-ui-negative", "specialist-renderer-game-3d-negat
 
     const result = runNode(validator, [invalid], { cwd: repoRoot });
     assert.equal(result.status, 1);
-    assert.match(result.stderr, new RegExp(`${contract}.*trigger false.*profile none.*mutation forbidden.*recommend-specialist-route`, "i"));
+    assert.match(
+      result.stderr,
+      new RegExp(
+        `${contract}.*trigger false.*profile none.*mutation forbidden.*recommend-specialist-route`,
+        "i",
+      ),
+    );
   });
 }
 
 test("eval validator requires an existing web HUD or overlay positive contract", () => {
   const directory = tempDir("improve-ui-evals-hud-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ contract }) => contract !== "existing-web-hud-overlay-positive");
+  payload.scenarios = payload.scenarios.filter(
+    ({ contract }) => contract !== "existing-web-hud-overlay-positive",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -140,7 +154,9 @@ test("eval validator requires an existing web HUD or overlay positive contract",
 test("eval validator requires an existing prototype positive contract", () => {
   const directory = tempDir("improve-ui-evals-prototype-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ contract }) => contract !== "existing-prototype-positive");
+  payload.scenarios = payload.scenarios.filter(
+    ({ contract }) => contract !== "existing-prototype-positive",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -151,7 +167,9 @@ test("eval validator requires an existing prototype positive contract", () => {
 test("eval validator requires a reference-led existing UI contract", () => {
   const directory = tempDir("improve-ui-evals-reference-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ contract }) => contract !== "reference-led-existing-ui");
+  payload.scenarios = payload.scenarios.filter(
+    ({ contract }) => contract !== "reference-led-existing-ui",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -162,7 +180,9 @@ test("eval validator requires a reference-led existing UI contract", () => {
 test("reference-led existing UI supplies both editable source and an image reference", () => {
   const directory = tempDir("improve-ui-evals-reference-fixtures-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  const scenario = payload.scenarios.find(({ contract }) => contract === "reference-led-existing-ui");
+  const scenario = payload.scenarios.find(
+    ({ contract }) => contract === "reference-led-existing-ui",
+  );
   scenario.fixtures = ["SKILLS/improve-ui/fixtures/cases/landing-repair/before"];
   delete scenario.fixture;
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
@@ -200,7 +220,10 @@ for (const contract of [
 
     const result = runNode(validator, [invalid], { cwd: repoRoot });
     assert.equal(result.status, 1);
-    assert.match(result.stderr, new RegExp(`${contract}.*trigger true.*profile focused.*mutation required`, "i"));
+    assert.match(
+      result.stderr,
+      new RegExp(`${contract}.*trigger true.*profile focused.*mutation required`, "i"),
+    );
   });
 }
 
@@ -237,7 +260,11 @@ for (const contract of existingUiImplementationContracts) {
     const directory = tempDir(`improve-ui-evals-${contract}-change-proof-`);
     const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
     const scenario = payload.scenarios.find((item) => item.contract === contract);
-    scenario.expected.evidence = ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns"];
+    scenario.expected.evidence = [
+      "static",
+      "runtime-or-explicit-unknowns",
+      "visual-or-explicit-unknowns",
+    ];
     const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
     const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -247,14 +274,28 @@ for (const contract of existingUiImplementationContracts) {
 }
 
 for (const [name, evidence, message] of [
-  ["visual comparison", ["static", "runtime-or-explicit-unknowns", "change-proof"], /reference-led-existing-ui.*visual evidence/i],
-  ["runtime or unknowns", ["static", "visual", "change-proof"], /reference-led-existing-ui.*runtime.*unknown/i],
-  ["change proof or an explicit blocker", ["static", "runtime-or-explicit-unknowns", "visual"], /reference-led-existing-ui.*change-proof.*blocker/i],
+  [
+    "visual comparison",
+    ["static", "runtime-or-explicit-unknowns", "change-proof"],
+    /reference-led-existing-ui.*visual evidence/i,
+  ],
+  [
+    "runtime or unknowns",
+    ["static", "visual", "change-proof"],
+    /reference-led-existing-ui.*runtime.*unknown/i,
+  ],
+  [
+    "change proof or an explicit blocker",
+    ["static", "runtime-or-explicit-unknowns", "visual"],
+    /reference-led-existing-ui.*change-proof.*blocker/i,
+  ],
 ]) {
   test(`reference-led existing UI requires ${name}`, () => {
     const directory = tempDir("improve-ui-evals-reference-evidence-");
     const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-    const scenario = payload.scenarios.find(({ contract }) => contract === "reference-led-existing-ui");
+    const scenario = payload.scenarios.find(
+      ({ contract }) => contract === "reference-led-existing-ui",
+    );
     scenario.expected.evidence = evidence;
     const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
@@ -267,7 +308,9 @@ for (const [name, evidence, message] of [
 test("reference-led existing UI accepts an explicit change-proof blocker without a runnable target", () => {
   const directory = tempDir("improve-ui-evals-reference-proof-blocker-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  const scenario = payload.scenarios.find(({ contract }) => contract === "reference-led-existing-ui");
+  const scenario = payload.scenarios.find(
+    ({ contract }) => contract === "reference-led-existing-ui",
+  );
   scenario.expected.evidence = [
     "static",
     "runtime-or-explicit-unknowns",
@@ -383,7 +426,13 @@ test("deep boundary with unavailable state fixtures requires explicit state and 
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
   const scenario = payload.scenarios.find(({ contract }) => contract === "deep-boundary");
   scenario.expected.coverage.stateFixture = "unavailable";
-  scenario.expected.evidence = ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "async-states", "change-proof"];
+  scenario.expected.evidence = [
+    "static",
+    "runtime-or-explicit-unknowns",
+    "visual-or-explicit-unknowns",
+    "async-states",
+    "change-proof",
+  ];
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });
@@ -467,7 +516,9 @@ test("mixed audit and fix requires implementation authority", () => {
 test("context-aware routes declare archetype, primary artifact, and costly states", () => {
   const directory = tempDir("improve-ui-evals-context-shape-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  const scenario = payload.scenarios.find(({ contract }) => contract === "context-aware-existing-ui");
+  const scenario = payload.scenarios.find(
+    ({ contract }) => contract === "context-aware-existing-ui",
+  );
   scenario.expected.context = {
     archetype: "generic-app",
     userMode: "",
@@ -487,7 +538,9 @@ test("context-aware routes declare archetype, primary artifact, and costly state
 test("the eval suite covers materially different product contexts", () => {
   const directory = tempDir("improve-ui-evals-context-coverage-");
   const payload = JSON.parse(fs.readFileSync(suite, "utf8"));
-  payload.scenarios = payload.scenarios.filter(({ expected }) => expected?.context?.archetype !== "command-center");
+  payload.scenarios = payload.scenarios.filter(
+    ({ expected }) => expected?.context?.archetype !== "command-center",
+  );
   const invalid = writeFile(directory, "scenarios.json", `${JSON.stringify(payload, null, 2)}\n`);
 
   const result = runNode(validator, [invalid], { cwd: repoRoot });

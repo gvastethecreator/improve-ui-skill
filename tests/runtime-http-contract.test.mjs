@@ -6,7 +6,10 @@ import test from "node:test";
 import { makeWorkspace, readReview, runReview, writeFixture } from "./review-helpers.mjs";
 
 async function startFixtureServer(workspace) {
-  const serverFile = writeFixture(workspace, "server.mjs", `
+  const serverFile = writeFixture(
+    workspace,
+    "server.mjs",
+    `
 import http from "node:http";
 const pages = {
   "/main-404": [404, '<!doctype html><button id="ready">Rendered error document</button>'],
@@ -25,11 +28,17 @@ const server = http.createServer((request, response) => {
 });
 server.listen(0, "127.0.0.1", () => process.stdout.write(String(server.address().port) + "\\n"));
 process.on("SIGTERM", () => server.close(() => process.exit(0)));
-`);
-  const child = spawn(process.execPath, [serverFile], { cwd: workspace, stdio: ["ignore", "pipe", "pipe"] });
+`,
+  );
+  const child = spawn(process.execPath, [serverFile], {
+    cwd: workspace,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   let stderr = "";
   child.stderr.setEncoding("utf8");
-  child.stderr.on("data", (chunk) => { stderr += chunk; });
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk;
+  });
   child.stdout.setEncoding("utf8");
   const port = await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error(`fixture server timeout: ${stderr}`)), 5_000);
@@ -50,11 +59,15 @@ process.on("SIGTERM", () => server.close(() => process.exit(0)));
 }
 
 function visibleAction(workspace, selector = "#ready") {
-  return writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "state",
-    actions: [{ type: "click", selector }],
-    assertions: [{ type: "visible", selector }],
-  }));
+  return writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "state",
+      actions: [{ type: "click", selector }],
+      assertions: [{ type: "visible", selector }],
+    }),
+  );
 }
 
 test("a 404 main document is blocked even when its HTML renders and assertions pass", async () => {
@@ -63,11 +76,16 @@ test("a 404 main document is blocked even when its HTML renders and assertions p
   try {
     const outDir = path.join(workspace, "report");
     const result = runReview([
-      "--url", `${server.baseUrl}/main-404`,
-      "--actions", visibleAction(workspace),
-      "--viewport", "320x240",
-      "--settle-ms", "0",
-      "--out", outDir,
+      "--url",
+      `${server.baseUrl}/main-404`,
+      "--actions",
+      visibleAction(workspace),
+      "--viewport",
+      "320x240",
+      "--settle-ms",
+      "0",
+      "--out",
+      outDir,
       "--strict",
     ]);
 
@@ -77,7 +95,9 @@ test("a 404 main document is blocked even when its HTML renders and assertions p
     assert.equal(review.evidenceCoverage.runtime.status, "blocked");
     assert.equal(review.runtime.results[0].ok, false);
     assert.equal(review.runtime.results[0].phase, "navigation");
-    const finding = review.findings.find((candidate) => candidate.id === "main-document-http-error");
+    const finding = review.findings.find(
+      (candidate) => candidate.id === "main-document-http-error",
+    );
     assert.equal(finding.classification, "objective");
     assert.equal(finding.severity, "P1");
   } finally {
@@ -91,11 +111,16 @@ test("a 200 main document can pass while a subresource 404 remains advisory", as
   try {
     const outDir = path.join(workspace, "report");
     const result = runReview([
-      "--url", `${server.baseUrl}/main-200`,
-      "--actions", visibleAction(workspace),
-      "--viewport", "320x240",
-      "--settle-ms", "0",
-      "--out", outDir,
+      "--url",
+      `${server.baseUrl}/main-200`,
+      "--actions",
+      visibleAction(workspace),
+      "--viewport",
+      "320x240",
+      "--settle-ms",
+      "0",
+      "--out",
+      outDir,
       "--strict",
     ]);
 
@@ -115,18 +140,27 @@ test("settle happens before the final assertion so an ephemeral state cannot pas
   const workspace = makeWorkspace("improve-ui-ephemeral-state-");
   const server = await startFixtureServer(workspace);
   try {
-    const actions = writeFixture(workspace, "ephemeral.json", JSON.stringify({
-      name: "ephemeral",
-      actions: [{ type: "click", selector: "#show" }],
-      assertions: [{ type: "visible", selector: "#panel", timeout: 100 }],
-    }));
+    const actions = writeFixture(
+      workspace,
+      "ephemeral.json",
+      JSON.stringify({
+        name: "ephemeral",
+        actions: [{ type: "click", selector: "#show" }],
+        assertions: [{ type: "visible", selector: "#panel", timeout: 100 }],
+      }),
+    );
     const outDir = path.join(workspace, "report");
     const result = runReview([
-      "--url", `${server.baseUrl}/ephemeral`,
-      "--actions", actions,
-      "--viewport", "320x240",
-      "--settle-ms", "150",
-      "--out", outDir,
+      "--url",
+      `${server.baseUrl}/ephemeral`,
+      "--actions",
+      actions,
+      "--viewport",
+      "320x240",
+      "--settle-ms",
+      "150",
+      "--out",
+      outDir,
       "--strict",
     ]);
 

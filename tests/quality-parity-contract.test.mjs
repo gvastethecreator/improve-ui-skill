@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 
 test("material design handoffs require synchronized Markdown and HTML dossiers", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const reporting = read("SKILLS/improve-ui/references/reporting.md");
   const manifest = JSON.parse(read("SKILLS/improve-ui/skill-manifest.json"));
 
@@ -25,15 +25,22 @@ test("durable design ledgers keep ingestion-first Markdown companions", () => {
   const checklist = read("SKILLS/improve-ui/checklist.md");
   const templates = ["context-card.md", "finish-ledger.md", "motion-plan.md", "geometry-ledger.md"];
 
-  assert.match(execution, /Every durable JSON record (?:must have|needs) a sibling Markdown(?: companion)?/);
+  assert.match(
+    execution,
+    /Every durable JSON record (?:must have|needs) a sibling Markdown(?: companion)?/,
+  );
   assert.match(checklist, /same-facts `\.md` companion/);
   for (const template of templates) {
-    assert.equal(fs.existsSync(path.join(root, "SKILLS/improve-ui/templates", template)), true, `missing ${template}`);
+    assert.equal(
+      fs.existsSync(path.join(root, "SKILLS/improve-ui/templates", template)),
+      true,
+      `missing ${template}`,
+    );
   }
 });
 
 test("complex surfaces route through geometry, authorship, and causal motion contracts", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const geometry = read("SKILLS/improve-ui/references/geometry-and-rhythm.md");
   const authorship = read("SKILLS/improve-ui/references/authorship-and-specificity.md");
   const motion = read("SKILLS/improve-ui/references/motion.md");

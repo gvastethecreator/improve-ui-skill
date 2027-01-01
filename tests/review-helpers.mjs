@@ -8,7 +8,13 @@ import { deflateSync } from "node:zlib";
 import { tempDir } from "./helpers/cli.mjs";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const reviewScript = path.join(repoRoot, "SKILLS", "improve-ui", "scripts", "run-interface-review.mjs");
+export const reviewScript = path.join(
+  repoRoot,
+  "SKILLS",
+  "improve-ui",
+  "scripts",
+  "run-interface-review.mjs",
+);
 
 export function makeWorkspace(prefix = "improve-ui-review-") {
   return tempDir(prefix.replace(/-+$/, ""));

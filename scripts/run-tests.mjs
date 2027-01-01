@@ -21,7 +21,9 @@ const tests = collectTests(testsDir)
   .sort();
 
 if (!tests.length) {
-  console.error(`No ${profile} tests matched${match ? ` --match ${match}` : ""}${exclude ? ` --exclude ${exclude}` : ""}.`);
+  console.error(
+    `No ${profile} tests matched${match ? ` --match ${match}` : ""}${exclude ? ` --exclude ${exclude}` : ""}.`,
+  );
   process.exit(1);
 }
 
@@ -107,16 +109,22 @@ function requireChromium() {
 function playwrightPackageDir() {
   const candidates = [
     process.env.PLAYWRIGHT_PATH,
-    process.env.PLAYWRIGHT_NODE_MODULES ? path.join(process.env.PLAYWRIGHT_NODE_MODULES, "playwright") : null,
+    process.env.PLAYWRIGHT_NODE_MODULES
+      ? path.join(process.env.PLAYWRIGHT_NODE_MODULES, "playwright")
+      : null,
     path.join(root, "node_modules", "playwright"),
     path.join(os.tmpdir(), "improve-ui-playwright", "node_modules", "playwright"),
   ].filter(Boolean);
-  return candidates.find((candidate) => fs.existsSync(path.join(candidate, "package.json"))) ?? null;
+  return (
+    candidates.find((candidate) => fs.existsSync(path.join(candidate, "package.json"))) ?? null
+  );
 }
 
 function failBrowserPreflight(reason) {
   console.error(`Browser test profile unavailable: ${reason}`);
-  console.error("Install the declared browser dependency with `npm ci` and `npx playwright install chromium`, then rerun `npm run test:browser`.");
+  console.error(
+    "Install the declared browser dependency with `npm ci` and `npx playwright install chromium`, then rerun `npm run test:browser`.",
+  );
   console.error("`npm run test:core` remains a complete non-browser gate.");
   process.exit(2);
 }

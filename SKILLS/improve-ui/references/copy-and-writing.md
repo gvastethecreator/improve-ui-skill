@@ -23,38 +23,38 @@ Done: copy states the task, state, consequence, next action in product's voice. 
 
 ## Repair named patterns
 
-| Signal | Required move |
-|---|---|
-| Binary contrast, negative list | State the positive claim. |
-| Throat-clearing opener | Start with useful fact, action. |
-| Faux-insight, lone-expert setup | Remove the setup; support the claim with evidence. |
-| Rhetorical question with its own answer | Write the answer as statement. |
-| Dramatic colon reveal | Normal sentence. Colons for labels, lists, quoted material. |
-| Trailing clause that claims vague meaning | Name the real cause, effect, user result. |
-| Unsupported importance claim or commentary that repeats the point | State the fact or consequence; keep necessary explanation and warnings. |
-| Vague source such as unnamed experts, studies | Cite the source, remove the claim, mark it for follow-up. |
-| Inflated verb phrase | Use `is`, `has`, `can`, the exact action when shorter. |
-| Synonym cycling | Repeat the stable product term. |
-| Stacked fragments, repeated sentence shape | Complete, clear sentences. Vary pace only when it helps meaning. |
-| Final slogan, broad metaphor, recap | End with last concrete result, risk, decision, next action. |
-| Decorative format | Headings, lists, bold, emoji, dashes only when structure, product voice needs them. |
-| Dash clusters | Commas, periods, parentheses. Keep a dash when it makes the sentence clearer. |
-| Empty modifier, filler phrase, broad jargon | Cut it when meaning stays. Keep a domain term when users need it. |
+| Signal                                                            | Required move                                                                       |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Binary contrast, negative list                                    | State the positive claim.                                                           |
+| Throat-clearing opener                                            | Start with useful fact, action.                                                     |
+| Faux-insight, lone-expert setup                                   | Remove the setup; support the claim with evidence.                                  |
+| Rhetorical question with its own answer                           | Write the answer as statement.                                                      |
+| Dramatic colon reveal                                             | Normal sentence. Colons for labels, lists, quoted material.                         |
+| Trailing clause that claims vague meaning                         | Name the real cause, effect, user result.                                           |
+| Unsupported importance claim or commentary that repeats the point | State the fact or consequence; keep necessary explanation and warnings.             |
+| Vague source such as unnamed experts, studies                     | Cite the source, remove the claim, mark it for follow-up.                           |
+| Inflated verb phrase                                              | Use `is`, `has`, `can`, the exact action when shorter.                              |
+| Synonym cycling                                                   | Repeat the stable product term.                                                     |
+| Stacked fragments, repeated sentence shape                        | Complete, clear sentences. Vary pace only when it helps meaning.                    |
+| Final slogan, broad metaphor, recap                               | End with last concrete result, risk, decision, next action.                         |
+| Decorative format                                                 | Headings, lists, bold, emoji, dashes only when structure, product voice needs them. |
+| Dash clusters                                                     | Commas, periods, parentheses. Keep a dash when it makes the sentence clearer.       |
+| Empty modifier, filler phrase, broad jargon                       | Cut it when meaning stays. Keep a domain term when users need it.                   |
 
 Common filler: `utilize`, `facilitate`, `robust`, `transformative`, `crucially`, `at its core`, `it is worth noting`. Review each use in context. A word list does not establish product meaning.
 
 ## Write state copy
 
-| State | Copy requirement |
-|---|---|
-| Control, navigation | Immediate action, destination; same term everywhere. |
-| Loading, pending | Name known work under way. Do not invent progress, duration, certainty. |
-| Empty | Distinguish first use, cleared content, unavailable data, missing setup. Offer the relevant next action. |
-| No results | Name the active filter, query. Clear reset, edit path. |
-| Permission | Name missing access, affected action, request/recovery path. Purpose string: one active sentence — what is collected, why. Reject “for a better experience.” |
-| Error | Failed scope, retained work, safe retry, support/reference path when available. |
-| Success | Confirm completed action, object once. Next useful action only when needed. |
-| Destructive choice | Object, consequence, reversibility, clear cancel path. |
+| State               | Copy requirement                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Control, navigation | Immediate action, destination; same term everywhere.                                                                                                         |
+| Loading, pending    | Name known work under way. Do not invent progress, duration, certainty.                                                                                      |
+| Empty               | Distinguish first use, cleared content, unavailable data, missing setup. Offer the relevant next action.                                                     |
+| No results          | Name the active filter, query. Clear reset, edit path.                                                                                                       |
+| Permission          | Name missing access, affected action, request/recovery path. Purpose string: one active sentence — what is collected, why. Reject “for a better experience.” |
+| Error               | Failed scope, retained work, safe retry, support/reference path when available.                                                                              |
+| Success             | Confirm completed action, object once. Next useful action only when needed.                                                                                  |
+| Destructive choice  | Object, consequence, reversibility, clear cancel path.                                                                                                       |
 
 Keep status text compatible with live-region behavior. Avoid repeated announcements, fake reassurance, blame, dead-end messages.
 

@@ -5,21 +5,34 @@ import { fileUrl, makeWorkspace, readReview, runReview, writeFixture } from "./r
 
 test("horizontal overflow remains captured advisory evidence when full-page pixels exceed the viewport", () => {
   const workspace = makeWorkspace("improve-ui-overflow-");
-  const html = writeFixture(workspace, "index.html", `<!doctype html><html><head><meta charset="utf-8">
-<style>body{margin:0}.wide{width:500px;height:100px}</style></head><body><button class="wide" id="wide">Wide</button></body></html>`);
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "overflow",
-    actions: [{ type: "click", selector: "#wide" }],
-    assertions: [{ type: "visible", selector: "#wide" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    `<!doctype html><html><head><meta charset="utf-8">
+<style>body{margin:0}.wide{width:500px;height:100px}</style></head><body><button class="wide" id="wide">Wide</button></body></html>`,
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "overflow",
+      actions: [{ type: "click", selector: "#wide" }],
+      assertions: [{ type: "visible", selector: "#wide" }],
+    }),
+  );
   const outDir = path.join(workspace, "report");
 
   const result = runReview([
-    "--url", fileUrl(html),
-    "--actions", actions,
-    "--viewport", "320x240",
-    "--settle-ms", "0",
-    "--out", outDir,
+    "--url",
+    fileUrl(html),
+    "--actions",
+    actions,
+    "--viewport",
+    "320x240",
+    "--settle-ms",
+    "0",
+    "--out",
+    outDir,
     "--strict",
   ]);
 

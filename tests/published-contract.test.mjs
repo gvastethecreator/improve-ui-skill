@@ -6,13 +6,17 @@ import test from "node:test";
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const skillRoot = path.join(repoRoot, "SKILLS", "improve-ui");
 
-test("mandatory skill context stays compact and progressively routed", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+test("repair toolkit context stays compact and progressively routed", () => {
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const lines = skill.split(/\r?\n/).length;
-  const words = skill.replace(/^---[\s\S]*?---/, "").trim().split(/\s+/).filter(Boolean).length;
+  const words = skill
+    .replace(/^---[\s\S]*?---/, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
 
-  assert.ok(lines <= 130, `SKILL.md grew to ${lines} lines; move detail to a routed reference.`);
-  assert.ok(words <= 1_600, `SKILL.md grew to ${words} words; move detail to a routed reference.`);
+  assert.ok(lines <= 130, `review-toolkit.md grew to ${lines} lines; move detail to a routed reference.`);
+  assert.ok(words <= 1_600, `review-toolkit.md grew to ${words} words; move detail to a routed reference.`);
   assert.match(skill, /## Context Router/);
   assert.match(skill, /`micro`/);
   assert.match(skill, /`focused`/);
@@ -20,69 +24,72 @@ test("mandatory skill context stays compact and progressively routed", () => {
 });
 
 test("pure diagnosis and verification are explicitly read-only", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const readOnlyRule = skill
     .split(/\r?\n/)
     .find((line) => /stay read-only|remain read-only/i.test(line));
 
-  assert.ok(readOnlyRule, "SKILL.md must publish a read-only authority rule.");
+  assert.ok(readOnlyRule, "review-toolkit.md must publish a read-only authority rule.");
   assert.match(readOnlyRule, /`diagnose`/);
   assert.match(readOnlyRule, /`verify`/);
   assert.match(readOnlyRule, /do not edit(?: product)? source/i);
 });
 
 test("proof obligations remain proportional to the selected profile", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
-  const verificationStep = skill
-    .split(/\r?\n/)
-    .find((line) => /^6\. (?:Verify|Check)/.test(line));
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
+  const verificationStep = skill.split(/\r?\n/).find((line) => /^6\. (?:Verify|Check)/.test(line));
 
-  assert.ok(verificationStep, "SKILL.md must publish the verification step.");
+  assert.ok(verificationStep, "review-toolkit.md must publish the verification step.");
   assert.match(verificationStep, /`micro`[^;]+exact (?:defect )?state and viewport/i);
   assert.match(verificationStep, /`focused`[^;]+edge(?:\/| or )recovery/i);
-  assert.match(
-    verificationStep,
-    /`deep`[^.]+declared[^.]+state-family[^.]+viewport matrix/i,
-  );
+  assert.match(verificationStep, /`deep`[^.]+declared[^.]+state-family[^.]+viewport matrix/i);
   assert.doesNotMatch(verificationStep, /`focused`\/`deep`/i);
 });
 
 test("nontrivial implementation is isolated, builder-owned, and artifact-gated", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const contract = read("SKILLS/improve-ui/execution-contract.md");
 
   assert.match(skill, /nontrivial implementation[^.]+execution-contract\.md/i);
   assert.match(skill, /split unrelated archetypes into isolated(?: work)? units/i);
   assert.match(contract, /Five unrelated interfaces are five(?: isolated)? work units/i);
-  for (const artifact of ["context-card.json", "proof/before.png", "proof/after.png", "proof/detail.png", "finish-ledger.json"]) assert.match(contract, new RegExp(escapeRegExp(artifact)));
+  for (const artifact of [
+    "context-card.json",
+    "proof/before.png",
+    "proof/after.png",
+    "proof/detail.png",
+    "finish-ledger.json",
+  ])
+    assert.match(contract, new RegExp(escapeRegExp(artifact)));
   assert.match(contract, /same builder[^.]+produce/i);
   assert.match(contract, /Native scrollbars can pass[^.]+visibility[^.]+behavior[^.]+visual fit/i);
   assert.match(contract, /applicable finish item[^.]+failed[^.]+blocked/i);
 });
 
 test("work profiles set scope and proof without granting mutation authority", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const micro = skill.split(/\r?\n/).find((line) => line.includes("`micro`")) ?? "";
 
-  assert.match(skill, /profiles?[^.]+scope[^.]+proof[^.]+(?:do not grant )?not mutation authority/i);
+  assert.match(
+    skill,
+    /profiles?[^.]+scope[^.]+proof[^.]+(?:do not grant )?not mutation authority/i,
+  );
   assert.match(micro, /(?:authorized implementation|implementation is authorized)[^.]+patch/i);
   assert.match(skill, /read-only request[^.]+edited product source/i);
 });
 
 test("the workflow separates read-only findings from implementation fixes", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
-  const priorityStep = skill
-    .split(/\r?\n/)
-    .find((line) => /^5\./.test(line));
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
+  const priorityStep = skill.split(/\r?\n/).find((line) => /^5\./.test(line));
 
-  assert.ok(priorityStep, "SKILL.md must publish the P0/P1 priority step.");
+  assert.ok(priorityStep, "review-toolkit.md must publish the P0/P1 priority step.");
   assert.match(priorityStep, /implementation[^.]+(?:fix|P0\/P1)/i);
   assert.match(priorityStep, /diagnos|audit|verif/i);
   assert.match(priorityStep, /report[^.]+(?:without editing|do not edit)/i);
 });
 
-test("trigger metadata keeps existing web HUD integration in scope and specialist 3D work out", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+test("toolkit scope keeps existing web HUD integration in scope and specialist 3D work out", () => {
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const readme = read("README.md");
   const description = skill.match(/^description:\s*"([^"]+)"$/m)?.[1] ?? "";
 
@@ -102,9 +109,9 @@ test("the closeout checklist carries the full read-only and output-persistence c
 });
 
 test("every secondary router reference is a validated Markdown link", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const router = skill.match(/## Context Router([\s\S]*?)## Deep Review Harness/)?.[1] ?? "";
-  assert.notEqual(router, "", "SKILL.md must publish the Context Router table.");
+  assert.notEqual(router, "", "review-toolkit.md must publish the Context Router table.");
   const rows = new Map(
     router
       .split(/\r?\n/)
@@ -112,22 +119,30 @@ test("every secondary router reference is a validated Markdown link", () => {
       .map((line) => [line.split("|")[1].trim(), line]),
   );
   const expectedByRow = new Map([
-    ["Product context: studio/editor, dashboard, command center, transactional/admin, game HUD, prototype, commerce/content", [
-      "references/product-contexts.md",
-    ]],
+    [
+      "Product context: studio/editor, dashboard, command center, transactional/admin, game HUD, prototype, commerce/content",
+      ["references/product-contexts.md"],
+    ],
     ["Landing or pricing page", ["references/visual-quality.md"]],
     ["Canvas/WebGL/3D already present", ["references/performance.md"]],
-    ["Broad production-readiness pass", [
-      "references/accessibility.md",
-      "references/responsive-hardening.md",
-      "references/evidence-and-scoring.md",
-    ]],
+    [
+      "Broad production-readiness pass",
+      [
+        "references/accessibility.md",
+        "references/responsive-hardening.md",
+        "references/evidence-and-scoring.md",
+      ],
+    ],
   ]);
   for (const [rowName, references] of expectedByRow) {
     const row = rows.get(rowName) ?? "";
     assert.notEqual(row, "", `Missing router row: ${rowName}`);
     for (const relative of references) {
-      assert.match(row, new RegExp(`\\]\\(${escapeRegExp(relative)}\\)`), `Missing linked ${relative} in ${rowName}`);
+      assert.match(
+        row,
+        new RegExp(`\\]\\(${escapeRegExp(relative)}\\)`),
+        `Missing linked ${relative} in ${rowName}`,
+      );
     }
   }
 });
@@ -140,22 +155,34 @@ test("product context guidance distinguishes workspaces, operations, and game UI
   assert.match(contexts, /Game UI Or Existing Web HUD/);
   assert.match(contexts, /Classify from behavior, not appearance/i);
   assert.match(contexts, /costly states/i);
-  assert.match(contexts, /studio is not improved by looking more like enterprise analytics|enterprise-analytics costume/i);
+  assert.match(
+    contexts,
+    /studio is not improved by looking more like enterprise analytics|enterprise-analytics costume/i,
+  );
 });
 
 test("destructive actions retain the undo-versus-confirmation decision", () => {
   const foundation = read("SKILLS/improve-ui/references/foundation.md");
 
   assert.match(foundation, /undo[^.]+reversible|reversible[^.]+undo/i);
-  assert.match(foundation, /confirm[^.]+irreversible[^.]+costly|confirm[^.]+costly[^.]+irreversible|irreversible[^.]+costly[^.]+confirm/i);
+  assert.match(
+    foundation,
+    /confirm[^.]+irreversible[^.]+costly|confirm[^.]+costly[^.]+irreversible|irreversible[^.]+costly[^.]+confirm/i,
+  );
 });
 
 test("production hardening retains feature detection and meaningful fallbacks", () => {
   const hardening = read("SKILLS/improve-ui/references/responsive-hardening.md");
 
   assert.match(hardening, /feature detection[^.]+browser detection/i);
-  assert.match(hardening, /unsupported (?:CSS|features?)[^.]+fallback[^.]+core meaning|fallback[^.]+unsupported (?:CSS|features?)[^.]+core meaning|core meaning[^.]+fallback[^.]+unsupported (?:CSS|features?)/i);
-  assert.match(hardening, /core content[^.]+without JavaScript[^.]+progressive enhancement|progressive enhancement[^.]+core content[^.]+without JavaScript/i);
+  assert.match(
+    hardening,
+    /unsupported (?:CSS|features?)[^.]+fallback[^.]+core meaning|fallback[^.]+unsupported (?:CSS|features?)[^.]+core meaning|core meaning[^.]+fallback[^.]+unsupported (?:CSS|features?)/i,
+  );
+  assert.match(
+    hardening,
+    /core content[^.]+without JavaScript[^.]+progressive enhancement|progressive enhancement[^.]+core content[^.]+without JavaScript/i,
+  );
 });
 
 test("complex references retain reliable capture fallbacks", () => {
@@ -213,7 +240,10 @@ test("layout and asset guidance retain stable gutters and selective preconnect",
   const visual = read("SKILLS/improve-ui/references/visual-quality.md");
   const performance = read("SKILLS/improve-ui/references/performance.md");
 
-  assert.match(visual, /scrollbar-gutter:\s*stable[^.]+scann|scann[^.]+scrollbar-gutter:\s*stable/i);
+  assert.match(
+    visual,
+    /scrollbar-gutter:\s*stable[^.]+scann|scann[^.]+scrollbar-gutter:\s*stable/i,
+  );
   assert.match(performance, /preconnect[^.]+(?:external )?origins?[^.]+(?:actually )?used/i);
 });
 
@@ -248,7 +278,10 @@ test("published Markdown cannot reintroduce prose-only change proof", () => {
     .join("\n");
 
   assert.doesNotMatch(markdown, /--change-proof\s+["'][^"'\r\n]+["']/i);
-  assert.match(markdown, /--change-proof[^\r\n]+path-only alias|--change-proof[^\r\n]+strict alias/i);
+  assert.match(
+    markdown,
+    /--change-proof[^\r\n]+path-only alias|--change-proof[^\r\n]+strict alias/i,
+  );
 });
 
 test("all local links in the public README resolve", () => {

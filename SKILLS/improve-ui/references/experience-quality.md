@@ -11,13 +11,13 @@ A cleaner screen can move effort into memory, navigation, repeated entry, or err
 - Which work does the system remove, and which work does it merely hide?
 - What changes for a first-time user versus an expert returning to a familiar task?
 
-| Suspected cost | Concrete probe | Candidate repair |
-|---|---|---|
-| Recall replaces comparison | A value, unit, source, or selected scope disappears before it is used | Keep the deciding facts together; use stable columns or a relevant summary |
-| Minimalism adds navigation | A frequent action or comparison now requires opening several panels | Keep frequent work direct; disclose infrequent detail where it is needed |
-| Interruption erases context | Return loses draft, place, selection, mode, or completion status | Restore the supported task context within the correct project/account |
-| Automation hides a decision | A default or inferred value silently chooses scope or consequence | Expose the deciding parameter and allow correction |
-| Apparent speed hides waiting | Feedback appears sooner but useful output or completion does not | Measure acknowledgement, first useful result, completion, and recovery separately |
+| Suspected cost               | Concrete probe                                                        | Candidate repair                                                                  |
+| ---------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Recall replaces comparison   | A value, unit, source, or selected scope disappears before it is used | Keep the deciding facts together; use stable columns or a relevant summary        |
+| Minimalism adds navigation   | A frequent action or comparison now requires opening several panels   | Keep frequent work direct; disclose infrequent detail where it is needed          |
+| Interruption erases context  | Return loses draft, place, selection, mode, or completion status      | Restore the supported task context within the correct project/account             |
+| Automation hides a decision  | A default or inferred value silently chooses scope or consequence     | Expose the deciding parameter and allow correction                                |
+| Apparent speed hides waiting | Feedback appears sooner but useful output or completion does not      | Measure acknowledgement, first useful result, completion, and recovery separately |
 
 Do not assert cognitive overload from item count. Working-memory experiments concern a specific recall task; they do not prescribe a maximum number of visible controls. [Cowan, 2010](https://pubmed.ncbi.nlm.nih.gov/20445769/)
 
@@ -27,14 +27,14 @@ Likewise, Hick's law needs its task conditions: practice and stimulus-response c
 
 For a costly transition, connect the visible action to its actual scope and lasting effects. Use the applicable rows; do not invent unsupported capabilities to complete the table.
 
-| Moment | Contract to inspect |
-|---|---|
-| Before execution | Object IDs, action, affected scope, current state, and consequence agree with the user's choice |
-| Pending | Acknowledgement does not claim completion; the operation's scope remains clear if browsing or selection changes |
-| Partial result | Completed, failed, unstarted, and unknown items remain identifiable; one status does not erase their differences |
-| Cancel | The UI distinguishes stopping future work from reversing effects that already happened |
-| Retry | Reconcile uncertain results before repeating effects; repeat only the work that is safe under the real operation contract |
-| Return | Reopening shows supported persisted results and remaining work without relying on a vanished toast |
+| Moment           | Contract to inspect                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Before execution | Object IDs, action, affected scope, current state, and consequence agree with the user's choice                           |
+| Pending          | Acknowledgement does not claim completion; the operation's scope remains clear if browsing or selection changes           |
+| Partial result   | Completed, failed, unstarted, and unknown items remain identifiable; one status does not erase their differences          |
+| Cancel           | The UI distinguishes stopping future work from reversing effects that already happened                                    |
+| Retry            | Reconcile uncertain results before repeating effects; repeat only the work that is safe under the real operation contract |
+| Return           | Reopening shows supported persisted results and remaining work without relying on a vanished toast                        |
 
 Example: an asset export created A, failed B, and has no confirmed result for C when Cancel was pressed. Do not call all three canceled or offer a blind retry of all three. Show A's result, B's recovery, and C's uncertainty. Check what cancellation and repetition actually guarantee. A disabled button or reassuring label cannot supply a missing backend guarantee.
 

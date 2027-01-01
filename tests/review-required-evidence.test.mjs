@@ -15,7 +15,10 @@ test("required runtime and change proof fail without needing strict or fail flag
     assert.equal(result.status, 1, result.stdout || result.stderr);
     const review = readReview(outDir);
     assert.equal(review.assessment.verdict, "blocked");
-    const coverage = requiredFlag === "--require-runtime" ? review.evidenceCoverage.runtime : review.evidenceCoverage.changeProof;
+    const coverage =
+      requiredFlag === "--require-runtime"
+        ? review.evidenceCoverage.runtime
+        : review.evidenceCoverage.changeProof;
     assert.equal(coverage.status, "blocked");
   }
 });
@@ -25,7 +28,10 @@ test("a blocked URL exits non-zero without an additional failure flag", () => {
   const adapter = path.join(workspace, "playwright");
   fs.mkdirSync(adapter, { recursive: true });
   fs.writeFileSync(path.join(adapter, "package.json"), JSON.stringify({ main: "index.cjs" }));
-  fs.writeFileSync(path.join(adapter, "index.cjs"), "module.exports={chromium:{launch:async()=>{throw new Error('browser unavailable')}}};");
+  fs.writeFileSync(
+    path.join(adapter, "index.cjs"),
+    "module.exports={chromium:{launch:async()=>{throw new Error('browser unavailable')}}};",
+  );
   const outDir = path.join(workspace, "report");
 
   const result = runReview(["--url", "https://example.test", "--out", outDir], {

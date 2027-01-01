@@ -20,10 +20,12 @@ test("temporary output accepts a symlinked operating-system temp ancestor", (t) 
   const linkedTemp = path.join(workspace, "linked-temp");
   fs.mkdirSync(realTemp);
   const type = process.platform === "win32" ? "junction" : "dir";
-  if (!trySymlink(realTemp, linkedTemp, type)) return t.skip("directory symlink creation unavailable");
-  const env = process.platform === "win32"
-    ? { TEMP: linkedTemp, TMP: linkedTemp }
-    : { TMPDIR: linkedTemp, TMP: linkedTemp, TEMP: linkedTemp };
+  if (!trySymlink(realTemp, linkedTemp, type))
+    return t.skip("directory symlink creation unavailable");
+  const env =
+    process.platform === "win32"
+      ? { TEMP: linkedTemp, TMP: linkedTemp }
+      : { TMPDIR: linkedTemp, TMP: linkedTemp, TEMP: linkedTemp };
 
   const result = runReview(["--path", target], { env });
 
@@ -40,7 +42,8 @@ test("explicit output still rejects a symlinked ancestor", (t) => {
   const linkedParent = path.join(workspace, "linked-parent");
   fs.mkdirSync(realParent);
   const type = process.platform === "win32" ? "junction" : "dir";
-  if (!trySymlink(realParent, linkedParent, type)) return t.skip("directory symlink creation unavailable");
+  if (!trySymlink(realParent, linkedParent, type))
+    return t.skip("directory symlink creation unavailable");
 
   const result = runReview(["--path", target, "--out", path.join(linkedParent, "report")]);
 
@@ -55,7 +58,8 @@ test("a symlinked ownership marker is rejected without touching its external tar
   const outside = writeFixture(workspace, "outside.txt", "outside marker sentinel");
   const outDir = path.join(workspace, "report");
   fs.mkdirSync(outDir);
-  if (!trySymlink(outside, path.join(outDir, ".improve-ui-owned.json"), "file")) return t.skip("symlink creation unavailable");
+  if (!trySymlink(outside, path.join(outDir, ".improve-ui-owned.json"), "file"))
+    return t.skip("symlink creation unavailable");
 
   const result = runReview(["--path", target, "--out", outDir]);
 
@@ -66,10 +70,20 @@ test("a symlinked ownership marker is rejected without touching its external tar
 
 test("a planned screenshot symlink is rejected without overwriting the external file", (t) => {
   const workspace = makeWorkspace("improve-ui-screenshot-symlink-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "state", actions: [{ type: "click", selector: "#ready" }], assertions: [{ type: "visible", selector: "#ready" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "state",
+      actions: [{ type: "click", selector: "#ready" }],
+      assertions: [{ type: "visible", selector: "#ready" }],
+    }),
+  );
   const outside = writeFixture(workspace, "outside.png", "outside screenshot sentinel");
   const outDir = path.join(workspace, "report");
   fs.mkdirSync(path.join(outDir, "screenshots"), { recursive: true });
@@ -77,7 +91,15 @@ test("a planned screenshot symlink is rejected without overwriting the external 
   if (!trySymlink(outside, planned, "file")) return t.skip("symlink creation unavailable");
 
   const result = runReview([
-    "--url", fileUrl(html), "--actions", actions, "--viewport", "320x240", "--out", outDir, "--strict",
+    "--url",
+    fileUrl(html),
+    "--actions",
+    actions,
+    "--viewport",
+    "320x240",
+    "--out",
+    outDir,
+    "--strict",
   ]);
 
   assert.equal(result.status, 2, result.stdout || result.stderr);
@@ -86,14 +108,19 @@ test("a planned screenshot symlink is rejected without overwriting the external 
 
 test("a screenshots junction is rejected without writing into the external directory", (t) => {
   const workspace = makeWorkspace("improve-ui-screenshot-junction-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
   const outsideDir = path.join(workspace, "outside");
   fs.mkdirSync(outsideDir);
   const sentinel = writeFixture(outsideDir, "sentinel.txt", "outside directory sentinel");
   const outDir = path.join(workspace, "report");
   fs.mkdirSync(outDir);
   const type = process.platform === "win32" ? "junction" : "dir";
-  if (!trySymlink(outsideDir, path.join(outDir, "screenshots"), type)) return t.skip("directory symlink creation unavailable");
+  if (!trySymlink(outsideDir, path.join(outDir, "screenshots"), type))
+    return t.skip("directory symlink creation unavailable");
 
   const result = runReview(["--url", fileUrl(html), "--out", outDir]);
 
@@ -107,16 +134,24 @@ test("owned-output cleanup rejects a junction ancestor without deleting its exte
   const target = writeFixture(workspace, "target.tsx", "export const Target = () => <main />;");
   const outsideDir = path.join(workspace, "outside");
   fs.mkdirSync(outsideDir);
-  const victim = writeFixture(outsideDir, "default-1280x800-viewport.png", "external victim sentinel");
+  const victim = writeFixture(
+    outsideDir,
+    "default-1280x800-viewport.png",
+    "external victim sentinel",
+  );
   const outDir = path.join(workspace, "report");
   fs.mkdirSync(outDir);
   const type = process.platform === "win32" ? "junction" : "dir";
-  if (!trySymlink(outsideDir, path.join(outDir, "screenshots"), type)) return t.skip("directory symlink creation unavailable");
-  fs.writeFileSync(path.join(outDir, ".improve-ui-owned.json"), JSON.stringify({
-    schemaVersion: 2,
-    owner: "improve-ui-review",
-    files: [{ path: "screenshots/default-1280x800-viewport.png", sha256: sha256(victim) }],
-  }));
+  if (!trySymlink(outsideDir, path.join(outDir, "screenshots"), type))
+    return t.skip("directory symlink creation unavailable");
+  fs.writeFileSync(
+    path.join(outDir, ".improve-ui-owned.json"),
+    JSON.stringify({
+      schemaVersion: 2,
+      owner: "improve-ui-review",
+      files: [{ path: "screenshots/default-1280x800-viewport.png", sha256: sha256(victim) }],
+    }),
+  );
 
   const result = runReview(["--path", target, "--out", outDir]);
 

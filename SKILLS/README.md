@@ -1,7 +1,3 @@
-# Skills
+# Improve UI
 
-One Codex skill:
-
-- [`improve-ui`](./improve-ui/SKILL.md): evidence-backed repair and neutral audit of existing web UI — visual, copy, accessibility, motion, responsive, performance, systemic surgery, strict proof. Roast tone is opt-in.
-
-Use `improve-ui` when the interface exists. Route blank-canvas work to a greenfield design skill.
+[One skill](./improve-ui/SKILL.md) repairs an existing web interface in its own visual language, or reinvents it. The [review toolkit](./improve-ui/review-toolkit.md) holds optional checks and their fixtures.

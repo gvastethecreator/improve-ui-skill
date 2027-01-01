@@ -1,6 +1,6 @@
 # Core Moves
 
-Use only when the task route is still unclear after `SKILL.md`.
+Use only when the task route is still unclear after `review-toolkit.md`.
 
 ## Diagnose
 

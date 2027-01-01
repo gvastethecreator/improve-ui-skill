@@ -2,7 +2,7 @@
 
 Keep executable commands and JSON schemas here. Other references link here; do not copy CLI examples.
 
-Resolve `<skill-root>` to the installed folder containing `SKILL.md`. Invoke its scripts by absolute path from the target project; no repository checkout or sibling skill is required.
+Resolve `<skill-root>` to the toolkit folder containing `review-toolkit.md`. Invoke its scripts by absolute path from the target project; no repository checkout or sibling skill is required.
 
 ## Contents
 
@@ -155,7 +155,12 @@ Object, not a bare action array, for strict runtime evidence:
   ],
   "assertions": [
     { "type": "visible", "selector": "[data-testid='account-menu']" },
-    { "type": "attribute", "selector": "[data-testid='account-menu-trigger']", "name": "aria-expanded", "equals": "true" },
+    {
+      "type": "attribute",
+      "selector": "[data-testid='account-menu-trigger']",
+      "name": "aria-expanded",
+      "equals": "true"
+    },
     { "type": "focused", "selector": "[data-testid='account-menu'] [role='menuitem']" },
     { "type": "count", "selector": "[data-testid='account-menu'] [role='menuitem']", "equals": 4 }
   ]

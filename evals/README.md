@@ -1,4 +1,4 @@
-# Improve UI contract scenario evaluations
+# Improve UI contract scenarios
 
 `scenarios.json` is a structural contract set and a source of prompts for leakage-free forward tests. It includes positive routing, negative routing, read-only audits, mutation requests, opt-in roast behavior, all three profiles, copy repair with voice and fact preservation, unavailable runtime, named-only async states, unstructured change proof, advisory taste signals, and the formal-compliance boundary. Deep scenarios also declare the concrete state-family and viewport sets plus the applicable-dimension/unknown policy expected from the run.
 

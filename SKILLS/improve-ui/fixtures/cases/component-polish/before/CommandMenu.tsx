@@ -1,7 +1,9 @@
 export function CommandMenu() {
   return (
     <section className="command-menu">
-      <button onClick={openMenu}><Icon /></button>
+      <button onClick={openMenu}>
+        <Icon />
+      </button>
       <div onClick={() => undefined}>Open recent project</div>
       <img src="/keyboard-shortcut.png" />
     </section>

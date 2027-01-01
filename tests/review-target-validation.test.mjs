@@ -28,7 +28,10 @@ test("an existing target with zero supported files is blocked", () => {
   assert.equal(result.status, 2, result.stdout || result.stderr);
   const review = readReview(outDir);
   assert.equal(review.assessment.verdict, "blocked");
-  assert.match(review.ledger.blockers.map((item) => item.reason).join(" "), /zero supported|no supported/i);
+  assert.match(
+    review.ledger.blockers.map((item) => item.reason).join(" "),
+    /zero supported|no supported/i,
+  );
 });
 
 test("a relative target remains relative to the caller when invoked below a repository root", () => {

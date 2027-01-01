@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 
 test("copy work routes through one progressive quality reference", () => {
-  const skill = read("SKILLS/improve-ui/SKILL.md");
+  const skill = read("SKILLS/improve-ui/review-toolkit.md");
   const index = read("SKILLS/improve-ui/reference-index.md");
   const finish = read("SKILLS/improve-ui/finish-quality.md");
   const checklist = read("SKILLS/improve-ui/checklist.md");
@@ -16,7 +16,10 @@ test("copy work routes through one progressive quality reference", () => {
   assert.match(skill, /references\/copy-and-writing\.md/);
   assert.match(index, /copy-and-writing\.md/);
   assert.match(finish, /copy and prose: passed \| failed \| n\/a \| blocked/i);
-  assert.match(checklist, /Changed UI copy preserves facts[^.]+product voice[^.]+translation tokens/i);
+  assert.match(
+    checklist,
+    /Changed UI copy preserves facts[^.]+product voice[^.]+translation tokens/i,
+  );
 });
 
 test("copy quality preserves voice and facts while repairing named patterns", () => {
@@ -28,7 +31,10 @@ test("copy quality preserves voice and facts while repairing named patterns", ()
   assert.match(copy, /Binary contrast, negative list/);
   assert.match(copy, /Synonym cycling/);
   assert.match(copy, /Dash clusters/);
-  assert.match(copy, /Loading(?: or|,) pending[\s\S]+Empty[\s\S]+Permission[\s\S]+Error[\s\S]+Success/);
+  assert.match(
+    copy,
+    /Loading(?: or|,) pending[\s\S]+Empty[\s\S]+Permission[\s\S]+Error[\s\S]+Success/,
+  );
   assert.match(copy, /variables, ICU tokens, markup[^.]+accessible names[^.]+translation keys/i);
   assert.match(copy, /practice.*heuristic/i);
 });
@@ -46,7 +52,9 @@ test("adapted guidance pins its source and carries the MIT notice", () => {
 
 test("the structural eval suite covers copy repair", () => {
   const suite = JSON.parse(read("evals/scenarios.json"));
-  const scenario = suite.scenarios.find(({ id }) => id === "copy-state-repair-preserves-voice-and-facts");
+  const scenario = suite.scenarios.find(
+    ({ id }) => id === "copy-state-repair-preserves-voice-and-facts",
+  );
 
   assert.ok(scenario, "missing copy repair scenario");
   assert.equal(scenario.expected.trigger, true);

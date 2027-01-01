@@ -13,14 +13,14 @@
 ## Commands
 
 | Command | Exit | Purpose | Output |
-|---|---:|---|---|
-|  |  |  |  |
+| ------- | ---: | ------- | ------ |
+|         |      |         |        |
 
 ## State coverage
 
 | State | Viewport/device | Setup/action | Assertion | Artifact/hash | Result |
-|---|---|---|---|---|---|
-|  |  |  |  |  | `pass | fail | blocked` |
+| ----- | --------------- | ------------ | --------- | ------------- | ------ |
+|       |                 |              |           |               | `pass  | fail | blocked` |
 
 ## Report layers
 

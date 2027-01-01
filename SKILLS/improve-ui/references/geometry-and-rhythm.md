@@ -28,7 +28,7 @@ Tokens can supply values; the relationship owns the value. One gap repeated ever
 
 For broad work, record a geometry ledger before styling:
 
-~~~text
+```text
 frame and safe area:
 primary alignment anchors:
 secondary anchors:
@@ -39,7 +39,7 @@ scroll owners:
 variable-content reservations:
 intentional breaks:
 proof route + viewport + state:
-~~~
+```
 
 If several builders, surfaces, or proof states are involved, persist as `geometry-ledger.json` plus the same-facts [geometry ledger](../templates/geometry-ledger.md).
 
@@ -57,9 +57,9 @@ If a border changes box size, do not add it on hover or validation. Reserve the 
 
 Start with a small family of related distances, then tune optically. A useful grouping heuristic is:
 
-~~~text
+```text
 within < between < section
-~~~
+```
 
 Check that ordering against the actual groups; it is not a universal spacing law. Edge clearance can be tighter in a cockpit and larger on a rare decision screen. Dense ≠ cramped. Spacious ≠ objects floating without a relationship.
 

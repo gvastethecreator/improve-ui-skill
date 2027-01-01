@@ -1,4 +1,4 @@
 interface:
   display_name: "Improve UI"
-  short_description: "Evidence-backed repair of existing web UI"
-  default_prompt: "Use $improve-ui to diagnose and improve this existing web interface, then verify the changed path."
+  short_description: "Repair, polish or reinvent a web interface"
+  default_prompt: "Use $improve-ui to repair this page in its own visual language, or reinvent it if I ask for a new idea."

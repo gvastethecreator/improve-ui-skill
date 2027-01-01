@@ -73,16 +73,16 @@ Vague "looks off," "cheap," or "cluttered" reports. `heuristic`. Stay on the pro
 - Style actions by rank in that region: one solid primary, quieter secondary, tertiary text action. On lists and detail chrome, keep destructive tertiary until the confirm, where it becomes the primary.
 - Mixed type sizes on one line align to baseline, not the box center.
 
-| Complaint | First move |
-|---|---|
-| Equal visual weight | Soften secondary and tertiary |
-| Primary still lost | Fade neighbors, not a bigger hero |
-| Grouping ambiguous | More space around the group than inside it |
-| Data reads as a dump | Drop implied labels; fold the rest |
-| Loud control for a side action | Demote until confirm |
-| Section title dominates | Size it as a label, not as an `h1` |
+| Complaint                             | First move                                                        |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| Equal visual weight                   | Soften secondary and tertiary                                     |
+| Primary still lost                    | Fade neighbors, not a bigger hero                                 |
+| Grouping ambiguous                    | More space around the group than inside it                        |
+| Data reads as a dump                  | Drop implied labels; fold the rest                                |
+| Loud control for a side action        | Demote until confirm                                              |
+| Section title dominates               | Size it as a label, not as an `h1`                                |
 | Text on color looks dirty or disabled | Hue-matched foreground; [Color and contrast](#color-and-contrast) |
-| Icon shouts down its label | Lower icon contrast; keep drawn size |
+| Icon shouts down its label            | Lower icon contrast; keep drawn size                              |
 
 Done when the first readable object matches the main task, type sizes stay in the existing scale, and no in-scope row in the table stays unaddressed without a named blocker.
 
@@ -90,7 +90,7 @@ Done when the first readable object matches the main task, type sizes stay in th
 
 Type roles match the register: product — compact stable scale, display type sparingly, labels/data optimized for repetition; brand — display type can carry voice, long headings must not consume the viewport; hybrid — keep expressive type out of forms, settings, tables, operational labels.
 
-Readable line length, commonly `60–75ch`; then check the actual typeface and content. If supported, `text-wrap: balance` for short headings and `text-wrap: pretty` for short supporting copy; long text, logs, tables, measured layouts stay predictable. Tabular numerals where changing digits must align or avoid shift — check the font's result. Tracking/uppercase for short labels only, not body text. Prevent flex/grid truncation bugs with the correct min-size and wrapping.
+Measured leading, tracking, line length, wrap mode by role, changing digits and truncation: [typography.md](typography.md). Uppercase is for short labels only, not body text.
 
 Treat `-webkit-font-smoothing` and `-moz-osx-font-smoothing` as non-standard visual preferences, not correctness fixes. Do not add them automatically. If already present, keep them root-scoped and check the target platform.
 

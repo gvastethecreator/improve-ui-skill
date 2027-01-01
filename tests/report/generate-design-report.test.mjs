@@ -54,8 +54,22 @@ function baseManifest(imageName = "capture.png") {
         state: "default",
         viewport: "1280×800",
         annotations: [
-          { x: 12.5, y: 20, width: 30, height: 18, subject: "Alert queue", label: "Repeated equal-weight panels erase priority.", tone: "error" },
-          { x: 80, y: 12, subject: "Action rail", label: "Alert status is detached from its action.", tone: "warning" },
+          {
+            x: 12.5,
+            y: 20,
+            width: 30,
+            height: 18,
+            subject: "Alert queue",
+            label: "Repeated equal-weight panels erase priority.",
+            tone: "error",
+          },
+          {
+            x: 80,
+            y: 12,
+            subject: "Action rail",
+            label: "Alert status is detached from its action.",
+            tone: "warning",
+          },
         ],
       },
     ],
@@ -64,10 +78,12 @@ function baseManifest(imageName = "capture.png") {
         id: "flat-priority",
         severity: "P1",
         title: "Every panel shouts at the same volume",
-        evidence: "The first viewport contains six panels with equal surface, heading, and spacing treatment.",
+        evidence:
+          "The first viewport contains six panels with equal surface, heading, and spacing treatment.",
         damage: "Operators cannot identify the next decision without reading every region.",
         cause: "The composition is a repeated-card inventory instead of an incident workflow.",
-        solution: "Create one incident spine, bind evidence to each decision, and demote ambient metrics to the secondary rail.",
+        solution:
+          "Create one incident spine, bind evidence to each decision, and demote ambient metrics to the secondary rail.",
         roast: "This is a monitoring surface organized like a sticker collection.",
         screenshotId: "before-default",
       },
@@ -91,13 +107,20 @@ function baseManifest(imageName = "capture.png") {
       {
         priority: "01",
         title: "Rebuild the first viewport around incident priority",
-        detail: "Replace the equal panel matrix with the incident spine and one supporting telemetry rail.",
-        proof: "A five-second test identifies the active incident, owner, severity, and next action.",
+        detail:
+          "Replace the equal panel matrix with the incident spine and one supporting telemetry rail.",
+        proof:
+          "A five-second test identifies the active incident, owner, severity, and next action.",
       },
     ],
     preserve: ["Keep the existing alert vocabulary and keyboard shortcuts."],
     proof: [
-      { label: "Default viewport", status: "failed", detail: "Priority is not legible.", artifact: "before-default" },
+      {
+        label: "Default viewport",
+        status: "failed",
+        detail: "Priority is not legible.",
+        artifact: "before-default",
+      },
       { label: "Recovery state", status: "blocked", detail: "No recovery fixture was supplied." },
     ],
     risks: ["The telemetry rail may overflow with long service names."],
@@ -214,7 +237,15 @@ test("supports an explicit Markdown path and materializes embedded evidence loss
   manifest.screenshots[0].src = path.relative(dir, assetPath);
   const replayPath = path.join(dir, "portable.json");
   fs.writeFileSync(replayPath, JSON.stringify(manifest));
-  const replayed = runGenerator(["--manifest", replayPath, "--out", outPath, "--markdown-out", markdownPath, "--strict-assets"]);
+  const replayed = runGenerator([
+    "--manifest",
+    replayPath,
+    "--out",
+    outPath,
+    "--markdown-out",
+    markdownPath,
+    "--strict-assets",
+  ]);
   assert.equal(replayed.status, 0, replayed.stderr || replayed.stdout);
   assert.deepEqual(fs.readFileSync(assetPath), tinyPng);
 });
@@ -223,12 +254,32 @@ test("keeps annotation badges visible when evidence touches a screenshot edge", 
   const dir = sandbox("annotation-edges");
   const manifest = baseManifest();
   manifest.screenshots[0].annotations = [
-    { x: 1, y: 1, width: 30, height: 18, subject: "Top-left panel", label: "Visible at the edge.", tone: "error" },
-    { x: 99, y: 99, subject: "Bottom-right control", label: "Visible at the opposite edge.", tone: "warning" },
+    {
+      x: 1,
+      y: 1,
+      width: 30,
+      height: 18,
+      subject: "Top-left panel",
+      label: "Visible at the edge.",
+      tone: "error",
+    },
+    {
+      x: 99,
+      y: 99,
+      subject: "Bottom-right control",
+      label: "Visible at the opposite edge.",
+      tone: "warning",
+    },
   ];
   const outPath = path.join(dir, "report.html");
 
-  const result = runGenerator(["--manifest", writeCase(dir, manifest), "--out", outPath, "--strict-assets"]);
+  const result = runGenerator([
+    "--manifest",
+    writeCase(dir, manifest),
+    "--out",
+    outPath,
+    "--strict-assets",
+  ]);
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const html = fs.readFileSync(outPath, "utf8");
@@ -247,7 +298,11 @@ test("requires screenshot stage and a literal subject for every annotation", () 
     path.join(missingStageDir, "report.html"),
   ]);
 
-  assert.equal(missingStageResult.status, 2, missingStageResult.stderr || missingStageResult.stdout);
+  assert.equal(
+    missingStageResult.status,
+    2,
+    missingStageResult.stderr || missingStageResult.stdout,
+  );
   assert.match(missingStageResult.stderr, /screenshots\[0\]\.stage/i);
 
   const missingSubjectDir = sandbox("annotation-missing-subject");
@@ -260,7 +315,11 @@ test("requires screenshot stage and a literal subject for every annotation", () 
     path.join(missingSubjectDir, "report.html"),
   ]);
 
-  assert.equal(missingSubjectResult.status, 2, missingSubjectResult.stderr || missingSubjectResult.stdout);
+  assert.equal(
+    missingSubjectResult.status,
+    2,
+    missingSubjectResult.stderr || missingSubjectResult.stdout,
+  );
   assert.match(missingSubjectResult.stderr, /annotation\.subject/i);
 });
 
@@ -365,7 +424,13 @@ test("strict asset mode rejects missing and corrupt screenshots", () => {
   const missingDir = sandbox("strict-missing");
   const missingManifest = writeCase(missingDir, baseManifest("missing.png"), null);
   const missingOut = path.join(missingDir, "report.html");
-  const missingResult = runGenerator(["--manifest", missingManifest, "--out", missingOut, "--strict-assets"]);
+  const missingResult = runGenerator([
+    "--manifest",
+    missingManifest,
+    "--out",
+    missingOut,
+    "--strict-assets",
+  ]);
 
   assert.equal(missingResult.status, 2, missingResult.stderr || missingResult.stdout);
   assert.match(missingResult.stderr, /asset is missing/i);
@@ -385,7 +450,13 @@ test("strict asset mode rejects missing and corrupt screenshots", () => {
   assert.match(corruptResult.stderr, /corrupt or unsupported/i);
 
   fs.writeFileSync(path.join(corruptDir, "capture.png"), tinyPng.subarray(0, 8));
-  const headerOnly = runGenerator(["--manifest", corruptManifest, "--out", path.join(corruptDir, "report.html"), "--strict-assets"]);
+  const headerOnly = runGenerator([
+    "--manifest",
+    corruptManifest,
+    "--out",
+    path.join(corruptDir, "report.html"),
+    "--strict-assets",
+  ]);
   assert.equal(headerOnly.status, 2, headerOnly.stderr || headerOnly.stdout);
   assert.match(headerOnly.stderr, /corrupt or unsupported/i);
   assert.equal(fs.existsSync(path.join(corruptDir, "report.html")), false);
@@ -394,7 +465,8 @@ test("strict asset mode rejects missing and corrupt screenshots", () => {
 test("strict asset mode validates embedded image bytes and declared MIME type", () => {
   const dir = sandbox("strict-data-uri");
   const manifest = baseManifest();
-  manifest.screenshots[0].src = "data:image/png;base64," + Buffer.from("not an image").toString("base64");
+  manifest.screenshots[0].src =
+    "data:image/png;base64," + Buffer.from("not an image").toString("base64");
   const manifestPath = writeCase(dir, manifest, null);
 
   const result = runGenerator([
@@ -457,30 +529,66 @@ test("linked-image mode discloses that the report is not portable", () => {
 
 test("maps improve-ui runtime and hash-verified proof artifacts without inventing annotations", async () => {
   const { designReportManifestFromReview } = await import(pathToFileURL(generatorPath).href);
-  const manifest = designReportManifestFromReview({
-    reviewedAt: "2026-07-16T00:00:00.000Z",
-    target: { path: "src/App.tsx", url: "http://127.0.0.1:4173" },
-    ledger: { context: { register: "product", surface: "command center", states: ["incident"], viewports: [{ width: 1280, height: 800 }] }, blockers: [] },
-    proof: {
-      before: { artifact: "proof/before.png", state: "incident", viewport: { width: 1280, height: 800 }, kind: "viewport" },
-      after: { artifact: "proof/after.png", state: "incident", viewport: { width: 1280, height: 800 }, kind: "viewport" },
+  const manifest = designReportManifestFromReview(
+    {
+      reviewedAt: "2026-07-16T00:00:00.000Z",
+      target: { path: "src/App.tsx", url: "http://127.0.0.1:4173" },
+      ledger: {
+        context: {
+          register: "product",
+          surface: "command center",
+          states: ["incident"],
+          viewports: [{ width: 1280, height: 800 }],
+        },
+        blockers: [],
+      },
+      proof: {
+        before: {
+          artifact: "proof/before.png",
+          state: "incident",
+          viewport: { width: 1280, height: 800 },
+          kind: "viewport",
+        },
+        after: {
+          artifact: "proof/after.png",
+          state: "incident",
+          viewport: { width: 1280, height: 800 },
+          kind: "viewport",
+        },
+      },
+      runtime: {
+        results: [
+          {
+            ok: true,
+            state: "incident",
+            viewport: { width: 1280, height: 800 },
+            artifacts: { viewport: { path: "screenshots/incident-1280x800-viewport.png" } },
+          },
+        ],
+      },
+      findings: [
+        {
+          id: "native-scrollbar",
+          severity: "P2",
+          message: "Scroll owner needs visual confirmation.",
+          file: "src/App.tsx",
+          line: 10,
+        },
+      ],
+      assessment: { verdict: "incomplete", dimensions: { visualTrustFit: { status: "unknown" } } },
+      gates: [{ gate: "runtime", status: "pass", detail: "captured" }],
     },
-    runtime: { results: [{
-      ok: true,
-      state: "incident",
-      viewport: { width: 1280, height: 800 },
-      artifacts: { viewport: { path: "screenshots/incident-1280x800-viewport.png" } },
-    }] },
-    findings: [{ id: "native-scrollbar", severity: "P2", message: "Scroll owner needs visual confirmation.", file: "src/App.tsx", line: 10 }],
-    assessment: { verdict: "incomplete", dimensions: { visualTrustFit: { status: "unknown" } } },
-    gates: [{ gate: "runtime", status: "pass", detail: "captured" }],
-  }, { baseDir: "C:/evidence" });
+    { baseDir: "C:/evidence" },
+  );
 
-  assert.deepEqual(manifest.screenshots.map((item) => [item.id, item.stage]), [
-    ["proof-before", "before"],
-    ["proof-after", "after"],
-    ["runtime-1", "detail"],
-  ]);
+  assert.deepEqual(
+    manifest.screenshots.map((item) => [item.id, item.stage]),
+    [
+      ["proof-before", "before"],
+      ["proof-after", "after"],
+      ["runtime-1", "detail"],
+    ],
+  );
   assert.ok(manifest.screenshots.every((item) => item.annotations.length === 0));
   assert.equal(Object.hasOwn(manifest.findings[0], "screenshotId"), false);
   assert.match(manifest.limitations.join(" "), /does not invent annotation coordinates/i);

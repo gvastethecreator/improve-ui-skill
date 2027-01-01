@@ -6,21 +6,41 @@ import { fileUrl, makeWorkspace, readReview, runReview, writeFixture } from "./r
 
 test("rerunning an output directory removes only previously owned evidence", () => {
   const workspace = makeWorkspace("improve-ui-owned-output-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="one">One</button><button id="two">Two</button>');
-  const one = writeFixture(workspace, "one.json", JSON.stringify({
-    actions: [{ type: "click", selector: "#one" }], assertions: [{ type: "visible", selector: "#one" }],
-  }));
-  const two = writeFixture(workspace, "two.json", JSON.stringify({
-    actions: [{ type: "click", selector: "#two" }], assertions: [{ type: "visible", selector: "#two" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="one">One</button><button id="two">Two</button>',
+  );
+  const one = writeFixture(
+    workspace,
+    "one.json",
+    JSON.stringify({
+      actions: [{ type: "click", selector: "#one" }],
+      assertions: [{ type: "visible", selector: "#one" }],
+    }),
+  );
+  const two = writeFixture(
+    workspace,
+    "two.json",
+    JSON.stringify({
+      actions: [{ type: "click", selector: "#two" }],
+      assertions: [{ type: "visible", selector: "#two" }],
+    }),
+  );
   const outDir = path.join(workspace, "report");
   const first = runReview([
-    "--url", fileUrl(html),
-    "--action-group", `one=${one}`,
-    "--action-group", `two=${two}`,
-    "--viewport", "320x240",
-    "--settle-ms", "0",
-    "--out", outDir,
+    "--url",
+    fileUrl(html),
+    "--action-group",
+    `one=${one}`,
+    "--action-group",
+    `two=${two}`,
+    "--viewport",
+    "320x240",
+    "--settle-ms",
+    "0",
+    "--out",
+    outDir,
     "--strict",
   ]);
   assert.equal(first.status, 0, first.stdout || first.stderr);
@@ -29,7 +49,9 @@ test("rerunning an output directory removes only previously owned evidence", () 
   assert.equal(firstSummary.outputMode, "explicit");
   assert.equal(firstReview.metadata.output.mode, "explicit");
   assert.equal(firstReview.metadata.output.directory, path.resolve(outDir));
-  const ownedScreenshots = firstReview.runtime.results.flatMap((result) => Object.values(result.artifacts).map((artifact) => artifact.path));
+  const ownedScreenshots = firstReview.runtime.results.flatMap((result) =>
+    Object.values(result.artifacts).map((artifact) => artifact.path),
+  );
   assert.ok(ownedScreenshots.every((file) => fs.existsSync(file)));
   assert.equal(fs.existsSync(path.join(outDir, "runtime-findings.json")), true);
   const userFile = writeFixture(outDir, "screenshots/user-note.txt", "preserve me");
@@ -47,12 +69,31 @@ test("rerunning an output directory removes only previously owned evidence", () 
 test("Windows reruns converge when an action-group name changes only by case", (t) => {
   if (process.platform !== "win32") return t.skip("Windows path comparison regression");
   const workspace = makeWorkspace("improve-ui-case-only-rerun-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    actions: [{ type: "click", selector: "#ready" }], assertions: [{ type: "visible", selector: "#ready" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      actions: [{ type: "click", selector: "#ready" }],
+      assertions: [{ type: "visible", selector: "#ready" }],
+    }),
+  );
   const outDir = path.join(workspace, "report");
-  const common = ["--url", fileUrl(html), "--viewport", "64x48", "--settle-ms", "0", "--out", outDir, "--strict"];
+  const common = [
+    "--url",
+    fileUrl(html),
+    "--viewport",
+    "64x48",
+    "--settle-ms",
+    "0",
+    "--out",
+    outDir,
+    "--strict",
+  ];
 
   const first = runReview([...common, "--action-group", `State=${actions}`]);
   assert.equal(first.status, 0, first.stdout || first.stderr);

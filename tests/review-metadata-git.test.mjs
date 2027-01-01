@@ -16,7 +16,11 @@ test("reproducibility metadata follows the absolute path target repository, not 
   git(workspace, ["init", "--quiet"]);
   git(workspace, ["config", "user.email", "test@example.invalid"]);
   git(workspace, ["config", "user.name", "Harness Test"]);
-  const target = writeFixture(workspace, "src/target.tsx", "export const Target = () => <main />;\n");
+  const target = writeFixture(
+    workspace,
+    "src/target.tsx",
+    "export const Target = () => <main />;\n",
+  );
   git(workspace, ["add", "."]);
   git(workspace, ["commit", "--quiet", "-m", "target fixture"]);
   const targetCommit = git(workspace, ["rev-parse", "HEAD"]);
@@ -27,7 +31,10 @@ test("reproducibility metadata follows the absolute path target repository, not 
   assert.equal(result.status, 0, result.stdout || result.stderr);
   const reproducibility = readReview(outDir).metadata.reproducibility;
   assert.equal(reproducibility.targetGit.source, "path");
-  assert.equal(fs.realpathSync.native(reproducibility.targetGit.root), fs.realpathSync.native(workspace));
+  assert.equal(
+    fs.realpathSync.native(reproducibility.targetGit.root),
+    fs.realpathSync.native(workspace),
+  );
   assert.equal(reproducibility.targetGit.commit, targetCommit);
   assert.equal(reproducibility.targetGit.dirty, false);
   assert.notEqual(reproducibility.harnessGit.commit, targetCommit);

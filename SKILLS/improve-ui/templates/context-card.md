@@ -34,8 +34,8 @@ Keep `context-card.json` and this Markdown companion synchronized.
 ## Proof matrix
 
 | State | Viewport | Interaction | Detail crop | Expected evidence |
-|---|---|---|---|---|
-| | | | | |
+| ----- | -------- | ----------- | ----------- | ----------------- |
+|       |          |             |             |                   |
 
 ## Limits
 

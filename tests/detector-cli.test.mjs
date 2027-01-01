@@ -6,7 +6,13 @@ import path from "node:path";
 import test from "node:test";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const detector = path.join(repoRoot, "SKILLS", "improve-ui", "scripts", "detect-ui-antipatterns.mjs");
+const detector = path.join(
+  repoRoot,
+  "SKILLS",
+  "improve-ui",
+  "scripts",
+  "detect-ui-antipatterns.mjs",
+);
 const fixtures = path.join(import.meta.dirname, "detector-fixtures");
 
 function runDetector(args, options = {}) {
@@ -169,7 +175,10 @@ test("scans modern web modules, stylesheet preprocessors, and SVG", (t) => {
   t.after(() => fs.rmSync(target, { force: true, recursive: true }));
   const extensions = [".mjs", ".cjs", ".mts", ".cts", ".scss", ".sass", ".less", ".svg", ".tsx"];
   for (const [index, extension] of extensions.entries()) {
-    fs.writeFileSync(path.join(target, `source-${index}${extension}`), ".button { transition: all 120ms; }");
+    fs.writeFileSync(
+      path.join(target, `source-${index}${extension}`),
+      ".button { transition: all 120ms; }",
+    );
   }
 
   const result = runDetector(["--json", target]);
@@ -177,7 +186,10 @@ test("scans modern web modules, stylesheet preprocessors, and SVG", (t) => {
 
   assert.equal(result.status, 0);
   assert.equal(payload.files, extensions.length);
-  assert.equal(payload.findings.filter(({ id }) => id === "transition-all").length, extensions.length);
+  assert.equal(
+    payload.findings.filter(({ id }) => id === "transition-all").length,
+    extensions.length,
+  );
 });
 
 test("reports whether a finding is objective or advisory and its confidence", (t) => {
@@ -206,7 +218,10 @@ test("reports whether a finding is objective or advisory and its confidence", (t
 test("advisory taste findings do not fail a scan unless explicitly included", (t) => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "detector-advisory-"));
   t.after(() => fs.rmSync(target, { force: true, recursive: true }));
-  fs.writeFileSync(path.join(target, "brand.tsx"), '<div className="from-purple-500 to-blue-500">Brand</div>');
+  fs.writeFileSync(
+    path.join(target, "brand.tsx"),
+    '<div className="from-purple-500 to-blue-500">Brand</div>',
+  );
 
   const defaultGate = runDetector(["--fail-on=P3", target]);
   const advisoryGate = runDetector(["--fail-on=P3", "--include-advisory", target]);
@@ -227,7 +242,7 @@ test("scroll regions and hand-drawn interactive SVGs produce contextual finish l
   );
   fs.writeFileSync(
     treated,
-    '.panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }\n.panel::-webkit-scrollbar { width: 8px; }\n',
+    ".panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }\n.panel::-webkit-scrollbar { width: 8px; }\n",
   );
   fs.writeFileSync(gutterOnly, ".panel { overflow-y: auto; scrollbar-gutter: stable; }\n");
 
@@ -240,8 +255,18 @@ test("scroll regions and hand-drawn interactive SVGs produce contextual finish l
   const unfinishedFindings = JSON.parse(unfinishedResult.stdout).findings;
   assert.ok(unfinishedFindings.some((finding) => finding.id === "native-scrollbar-risk"));
   assert.ok(unfinishedFindings.some((finding) => finding.id === "improvised-inline-svg-icon"));
-  assert.equal(JSON.parse(treatedResult.stdout).findings.some((finding) => finding.id === "native-scrollbar-risk"), false);
-  assert.equal(JSON.parse(gutterOnlyResult.stdout).findings.some((finding) => finding.id === "native-scrollbar-risk"), true);
+  assert.equal(
+    JSON.parse(treatedResult.stdout).findings.some(
+      (finding) => finding.id === "native-scrollbar-risk",
+    ),
+    false,
+  );
+  assert.equal(
+    JSON.parse(gutterOnlyResult.stdout).findings.some(
+      (finding) => finding.id === "native-scrollbar-risk",
+    ),
+    true,
+  );
 });
 
 test("strict fails high-confidence objective P1 findings but not contextual motion advice", (t) => {
@@ -250,7 +275,10 @@ test("strict fails high-confidence objective P1 findings but not contextual moti
   const objectiveFile = path.join(target, "objective.tsx");
   const advisoryFile = path.join(target, "advisory.css");
   fs.writeFileSync(objectiveFile, '<img src="hero.png">');
-  fs.writeFileSync(advisoryFile, ".menu { transition: opacity 120ms ease-in; transform: scale(0); }");
+  fs.writeFileSync(
+    advisoryFile,
+    ".menu { transition: opacity 120ms ease-in; transform: scale(0); }",
+  );
 
   const objectiveGate = runDetector(["--strict", objectiveFile]);
   const advisoryGate = runDetector(["--strict", "--json", advisoryFile]);
@@ -261,7 +289,12 @@ test("strict fails high-confidence objective P1 findings but not contextual moti
   assert.deepEqual(
     advisoryPayload.findings
       .filter(({ id }) => ["ease-in-ui-motion", "scale-zero-entry"].includes(id))
-      .map(({ id, severity, classification, confidence }) => ({ id, severity, classification, confidence })),
+      .map(({ id, severity, classification, confidence }) => ({
+        id,
+        severity,
+        classification,
+        confidence,
+      })),
     [
       { id: "ease-in-ui-motion", severity: "P2", classification: "advisory", confidence: "medium" },
       { id: "scale-zero-entry", severity: "P2", classification: "advisory", confidence: "medium" },
@@ -272,7 +305,10 @@ test("strict fails high-confidence objective P1 findings but not contextual moti
 test("does not expose uncalibrated provider stereotype modes", (t) => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "detector-provider-"));
   t.after(() => fs.rmSync(target, { force: true, recursive: true }));
-  fs.writeFileSync(path.join(target, "card.css"), ".card { border: 1px solid; box-shadow: 0 20px 40px #0003; }");
+  fs.writeFileSync(
+    path.join(target, "card.css"),
+    ".card { border: 1px solid; box-shadow: 0 20px 40px #0003; }",
+  );
 
   const result = runDetector(["--gpt", target]);
 
@@ -292,8 +328,14 @@ test("baseline fingerprints remain stable when unchanged code moves to another l
   fs.writeFileSync(source, '\n\n\n<img src="hero.png">');
   const shifted = JSON.parse(runDetector(["--json", "--baseline", baseline, source]).stdout);
 
-  assert.equal(first.findings.some(({ id }) => id === "missing-img-alt"), true);
-  assert.equal(shifted.findings.some(({ id }) => id === "missing-img-alt"), false);
+  assert.equal(
+    first.findings.some(({ id }) => id === "missing-img-alt"),
+    true,
+  );
+  assert.equal(
+    shifted.findings.some(({ id }) => id === "missing-img-alt"),
+    false,
+  );
 });
 
 test("baseline paths remain stable across caller working directories", (t) => {
@@ -308,14 +350,19 @@ test("baseline paths remain stable across caller working directories", (t) => {
 
   const first = JSON.parse(runDetector(["--json", source], { cwd: repoRoot }).stdout);
   fs.writeFileSync(baseline, JSON.stringify({ findings: first.findings }));
-  const second = JSON.parse(runDetector(["--json", "--baseline", baseline, "image.tsx"], { cwd: ui }).stdout);
+  const second = JSON.parse(
+    runDetector(["--json", "--baseline", baseline, "image.tsx"], { cwd: ui }).stdout,
+  );
 
   assert.deepEqual(first.pathBase, {
     kind: "git-root",
     path: fs.realpathSync.native(repository).replaceAll("\\", "/"),
   });
   assert.equal(first.findings.find(({ id }) => id === "missing-img-alt").file, "ui/image.tsx");
-  assert.equal(second.findings.some(({ id }) => id === "missing-img-alt"), false);
+  assert.equal(
+    second.findings.some(({ id }) => id === "missing-img-alt"),
+    false,
+  );
 });
 
 test("a baseline consumes only its recorded count of identical findings", (t) => {
@@ -377,8 +424,14 @@ test("publishes stable fingerprints while accepting v1 and v2 allowlists", (t) =
   const filteredV2 = JSON.parse(runDetector(["--json", "--allowlist", allowlistV2, source]).stdout);
 
   assert.match(finding.fingerprint, /^v3\|missing-img-alt\|.*\|occurrence=1$/);
-  assert.equal(filteredV1.findings.some(({ id }) => id === "missing-img-alt"), false);
-  assert.equal(filteredV2.findings.some(({ id }) => id === "missing-img-alt"), false);
+  assert.equal(
+    filteredV1.findings.some(({ id }) => id === "missing-img-alt"),
+    false,
+  );
+  assert.equal(
+    filteredV2.findings.some(({ id }) => id === "missing-img-alt"),
+    false,
+  );
 });
 
 test("changed-only scans staged, unstaged, and untracked web files from a nested cwd", (t) => {
@@ -406,10 +459,11 @@ test("changed-only scans staged, unstaged, and untracked web files from a nested
   const outsidePayload = JSON.parse(fromOutside.stdout);
 
   assert.equal(payload.files, 3);
-  assert.deepEqual(
-    [...new Set(payload.findings.map(({ file }) => file))].sort(),
-    ["ui/staged.mjs", "ui/tracked.tsx", "ui/untracked.scss"],
-  );
+  assert.deepEqual([...new Set(payload.findings.map(({ file }) => file))].sort(), [
+    "ui/staged.mjs",
+    "ui/tracked.tsx",
+    "ui/untracked.scss",
+  ]);
   assert.equal(outsidePayload.files, 3);
   assert.deepEqual(payload.pathBase, outsidePayload.pathBase);
   assert.equal(payload.pathBase.kind, "git-root");
@@ -431,7 +485,10 @@ test("changed-only preserves Unicode paths from staged and untracked Git output"
   const result = runDetector(["--changed-only", "--strict", "--json", "."], { cwd: repository });
   assert.equal(result.status, 1, result.stderr || result.stdout);
   const payload = JSON.parse(result.stdout);
-  const files = payload.findings.filter(({ id }) => id === "missing-img-alt").map(({ file }) => file).sort();
+  const files = payload.findings
+    .filter(({ id }) => id === "missing-img-alt")
+    .map(({ file }) => file)
+    .sort();
 
   assert.equal(payload.files, 2);
   assert.deepEqual(files, ["café.tsx", "niño.tsx"]);
@@ -445,8 +502,8 @@ test("comments and test fixtures do not create misleading P1 findings", (t) => {
     [
       'const sparkle = "✨"; // <img src="comment.png">',
       "// animation: fake 500ms ease-in;",
-      '/* <button><svg /></button> */',
-      '{/* <div onClick={noop}>comment</div> */}',
+      "/* <button><svg /></button> */",
+      "{/* <div onClick={noop}>comment</div> */}",
       '<!-- <img src=""> -->',
       "export const clean = true;",
     ].join("\n"),
@@ -460,15 +517,24 @@ test("comments and test fixtures do not create misleading P1 findings", (t) => {
   const payload = JSON.parse(result.stdout);
 
   assert.equal(result.status, 0);
-  assert.deepEqual(payload.findings.filter(({ severity }) => severity === "P1"), []);
-  assert.equal(payload.findings.some(({ id }) => id === "missing-reduced-motion-guard"), false);
+  assert.deepEqual(
+    payload.findings.filter(({ severity }) => severity === "P1"),
+    [],
+  );
+  assert.equal(
+    payload.findings.some(({ id }) => id === "missing-reduced-motion-guard"),
+    false,
+  );
 });
 
 test("slashes inside a regex literal do not mask later findings on the line", (t) => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "detector-regex-comment-"));
   t.after(() => fs.rmSync(target, { force: true, recursive: true }));
   const source = path.join(target, "component.tsx");
-  fs.writeFileSync(source, String.raw`const re = /https?:\/\//; export const bad = <img src="" />;`);
+  fs.writeFileSync(
+    source,
+    String.raw`const re = /https?:\/\//; export const bad = <img src="" />;`,
+  );
 
   const result = runDetector(["--strict", "--json", source]);
   const payload = JSON.parse(result.stdout);
@@ -487,11 +553,14 @@ test("positive, negative, and valid-exception fixtures calibrate objective P1 ru
     runDetector(["--include-test-fixtures", "--json", path.join(fixtures, "negative.tsx")]).stdout,
   );
   const exceptions = JSON.parse(
-    runDetector(["--include-test-fixtures", "--json", path.join(fixtures, "exceptions.tsx")]).stdout,
+    runDetector(["--include-test-fixtures", "--json", path.join(fixtures, "exceptions.tsx")])
+      .stdout,
   );
 
   assert.deepEqual(
-    [...new Set(positive.findings.filter(({ severity }) => severity === "P1").map(({ id }) => id))].sort(),
+    [
+      ...new Set(positive.findings.filter(({ severity }) => severity === "P1").map(({ id }) => id)),
+    ].sort(),
     ["interactive-role-contract", "missing-img-alt"],
   );
   assert.equal(positive.findings.filter(({ id }) => id === "interactive-div").length, 1);
@@ -501,8 +570,14 @@ test("positive, negative, and valid-exception fixtures calibrate objective P1 ru
       .every(({ severity, classification }) => severity === "P2" && classification === "advisory"),
     true,
   );
-  assert.deepEqual(negative.findings.filter(({ severity }) => severity === "P1"), []);
-  assert.deepEqual(exceptions.findings.filter(({ severity }) => severity === "P1"), []);
+  assert.deepEqual(
+    negative.findings.filter(({ severity }) => severity === "P1"),
+    [],
+  );
+  assert.deepEqual(
+    exceptions.findings.filter(({ severity }) => severity === "P1"),
+    [],
+  );
 });
 
 test("generic delegated handlers are advisory while incomplete explicit interactive roles are P1", (t) => {
@@ -515,10 +590,14 @@ test("generic delegated handlers are advisory while incomplete explicit interact
   const incompleteManaged = path.join(target, "incomplete-managed.tsx");
   fs.writeFileSync(delegated, '<div onClick={track}><button type="button">Save</button></div>');
   fs.writeFileSync(incomplete, '<div role="button" onClick={save}>Save</div>');
-  fs.writeFileSync(complete, '<div role="button" tabIndex={0} onClick={save} onKeyDown={onSaveKey}>Save</div>');
-  const managedSource = '<div role="listbox" tabIndex={0} aria-activedescendant="one" onKeyDown={move}><div id="one" role="option" onClick={select}>One</div></div>';
+  fs.writeFileSync(
+    complete,
+    '<div role="button" tabIndex={0} onClick={save} onKeyDown={onSaveKey}>Save</div>',
+  );
+  const managedSource =
+    '<div role="listbox" tabIndex={0} aria-activedescendant="one" onKeyDown={move}><div id="one" role="option" onClick={select}>One</div></div>';
   fs.writeFileSync(managed, managedSource);
-  fs.writeFileSync(incompleteManaged, managedSource.replace(' onKeyDown={move}', ''));
+  fs.writeFileSync(incompleteManaged, managedSource.replace(" onKeyDown={move}", ""));
 
   const delegatedResult = runDetector(["--strict", "--json", delegated]);
   const delegatedPayload = JSON.parse(delegatedResult.stdout);
@@ -530,32 +609,47 @@ test("generic delegated handlers are advisory while incomplete explicit interact
   const incompleteManagedResult = runDetector(["--strict", "--json", incompleteManaged]);
   const incompleteManagedPayload = JSON.parse(incompleteManagedResult.stdout);
   const delegatedFinding = delegatedPayload.findings.find(({ id }) => id === "interactive-div");
-  const incompleteFinding = incompletePayload.findings.find(({ id }) => id === "interactive-role-contract");
+  const incompleteFinding = incompletePayload.findings.find(
+    ({ id }) => id === "interactive-role-contract",
+  );
 
   assert.equal(delegatedResult.status, 0);
   assert.deepEqual(
-    { severity: delegatedFinding.severity, classification: delegatedFinding.classification, confidence: delegatedFinding.confidence },
+    {
+      severity: delegatedFinding.severity,
+      classification: delegatedFinding.classification,
+      confidence: delegatedFinding.confidence,
+    },
     { severity: "P2", classification: "advisory", confidence: "medium" },
   );
   assert.equal(incompleteResult.status, 1);
   assert.deepEqual(
-    { severity: incompleteFinding.severity, classification: incompleteFinding.classification, confidence: incompleteFinding.confidence },
+    {
+      severity: incompleteFinding.severity,
+      classification: incompleteFinding.classification,
+      confidence: incompleteFinding.confidence,
+    },
     { severity: "P1", classification: "objective", confidence: "high" },
   );
   assert.equal(
-    completePayload.findings.some(({ id }) => ["interactive-div", "interactive-role-contract"].includes(id)),
+    completePayload.findings.some(({ id }) =>
+      ["interactive-div", "interactive-role-contract"].includes(id),
+    ),
     false,
   );
   assert.equal(managedResult.status, 0);
   assert.deepEqual(
-    managedPayload.findings.filter(({ id }) => id === "interactive-role-contract")
+    managedPayload.findings
+      .filter(({ id }) => id === "interactive-role-contract")
       .map(({ severity, classification }) => ({ severity, classification })),
     [{ severity: "P2", classification: "advisory" }],
   );
   assert.equal(incompleteManagedResult.status, 1);
   assert.equal(
-    incompleteManagedPayload.findings.some(({ id, severity, classification }) =>
-      id === "interactive-role-contract" && severity === "P1" && classification === "objective"),
+    incompleteManagedPayload.findings.some(
+      ({ id, severity, classification }) =>
+        id === "interactive-role-contract" && severity === "P1" && classification === "objective",
+    ),
     true,
   );
 });
@@ -608,7 +702,10 @@ test("will-change auto is neutral while all and layout-heavy hints remain object
 
   assert.equal(result.status, 0);
   assert.equal(payload.findings.length, 4);
-  assert.equal(payload.findings.some(({ snippet }) => /auto/i.test(snippet)), false);
+  assert.equal(
+    payload.findings.some(({ snippet }) => /auto/i.test(snippet)),
+    false,
+  );
   assert.equal(
     payload.findings.every(
       ({ severity, classification, confidence }) =>
@@ -623,14 +720,23 @@ test("P1 empty-image detection does not treat a named placeholder asset as a bro
   t.after(() => fs.rmSync(target, { force: true, recursive: true }));
   const validDraft = path.join(target, "valid.tsx");
   const broken = path.join(target, "broken.tsx");
-  fs.writeFileSync(validDraft, '<img src="placeholder.png" alt="Draft preview" width="40" height="40">');
+  fs.writeFileSync(
+    validDraft,
+    '<img src="placeholder.png" alt="Draft preview" width="40" height="40">',
+  );
   fs.writeFileSync(broken, '<img src="#" alt="Broken" width="40" height="40">');
 
   const validPayload = JSON.parse(runDetector(["--json", validDraft]).stdout);
   const brokenPayload = JSON.parse(runDetector(["--json", broken]).stdout);
 
-  assert.equal(validPayload.findings.some(({ id }) => id === "empty-img-src"), false);
-  assert.equal(brokenPayload.findings.some(({ id }) => id === "empty-img-src"), true);
+  assert.equal(
+    validPayload.findings.some(({ id }) => id === "empty-img-src"),
+    false,
+  );
+  assert.equal(
+    brokenPayload.findings.some(({ id }) => id === "empty-img-src"),
+    true,
+  );
 });
 
 test("image spread attributes are unknown alt evidence, not an objective P1", (t) => {
@@ -653,15 +759,36 @@ test("image spread attributes are unknown alt evidence, not an objective P1", (t
   const unknown = spreadPayload.findings.find(({ id }) => id === "img-alt-spread-unknown");
 
   assert.equal(spreadResult.status, 0);
-  assert.equal(spreadPayload.findings.some(({ id }) => id === "missing-img-alt"), false);
+  assert.equal(
+    spreadPayload.findings.some(({ id }) => id === "missing-img-alt"),
+    false,
+  );
   assert.deepEqual(
-    { classification: unknown.classification, confidence: unknown.confidence, severity: unknown.severity },
+    {
+      classification: unknown.classification,
+      confidence: unknown.confidence,
+      severity: unknown.severity,
+    },
     { classification: "advisory", confidence: "low", severity: "P2" },
   );
-  assert.equal(inlinePayload.findings.some(({ id }) => id === "missing-img-alt"), false);
-  assert.equal(inlinePayload.findings.some(({ id }) => id === "img-alt-spread-unknown"), true);
-  assert.equal(explicitPayload.findings.some(({ id }) => ["missing-img-alt", "img-alt-spread-unknown"].includes(id)), false);
-  assert.equal(missingPayload.findings.some(({ id }) => id === "missing-img-alt"), true);
+  assert.equal(
+    inlinePayload.findings.some(({ id }) => id === "missing-img-alt"),
+    false,
+  );
+  assert.equal(
+    inlinePayload.findings.some(({ id }) => id === "img-alt-spread-unknown"),
+    true,
+  );
+  assert.equal(
+    explicitPayload.findings.some(({ id }) =>
+      ["missing-img-alt", "img-alt-spread-unknown"].includes(id),
+    ),
+    false,
+  );
+  assert.equal(
+    missingPayload.findings.some(({ id }) => id === "missing-img-alt"),
+    true,
+  );
 });
 
 test("inline arrow callbacks do not hide unnamed icon buttons", (t) => {
@@ -675,8 +802,14 @@ test("inline arrow callbacks do not hide unnamed icon buttons", (t) => {
   const brokenPayload = JSON.parse(runDetector(["--json", broken]).stdout);
   const namedPayload = JSON.parse(runDetector(["--json", named]).stdout);
 
-  assert.equal(brokenPayload.findings.some(({ id }) => id === "button-name-risk"), true);
-  assert.equal(namedPayload.findings.some(({ id }) => id === "button-name-risk"), false);
+  assert.equal(
+    brokenPayload.findings.some(({ id }) => id === "button-name-risk"),
+    true,
+  );
+  assert.equal(
+    namedPayload.findings.some(({ id }) => id === "button-name-risk"),
+    false,
+  );
 });
 
 test("empty buttons are P1 while icon-derived names remain advisory or accepted", (t) => {
@@ -703,20 +836,40 @@ test("empty buttons are P1 while icon-derived names remain advisory or accepted"
   const unknown = customPayload.findings.find(({ id }) => id === "button-name-risk");
   const spreadResult = runDetector(["--strict", "--json", spreadOnly]);
   const spreadPayload = JSON.parse(spreadResult.stdout);
-  const spreadUnknown = spreadPayload.findings.find(({ id }) => id === "button-name-spread-unknown");
+  const spreadUnknown = spreadPayload.findings.find(
+    ({ id }) => id === "button-name-spread-unknown",
+  );
 
   assert.equal(emptyResult.status, 1);
-  assert.equal(emptyPayload.findings.some(({ id }) => id === "empty-button-name"), true);
+  assert.equal(
+    emptyPayload.findings.some(({ id }) => id === "empty-button-name"),
+    true,
+  );
   assert.equal(titledResult.status, 0);
-  assert.equal(titledPayload.findings.some(({ id }) => ["empty-button-name", "button-name-risk"].includes(id)), false);
-  assert.equal(labelledPayload.findings.some(({ id }) => ["empty-button-name", "button-name-risk"].includes(id)), false);
+  assert.equal(
+    titledPayload.findings.some(({ id }) => ["empty-button-name", "button-name-risk"].includes(id)),
+    false,
+  );
+  assert.equal(
+    labelledPayload.findings.some(({ id }) =>
+      ["empty-button-name", "button-name-risk"].includes(id),
+    ),
+    false,
+  );
   assert.equal(customResult.status, 0);
   assert.deepEqual(
-    { severity: unknown.severity, classification: unknown.classification, confidence: unknown.confidence },
+    {
+      severity: unknown.severity,
+      classification: unknown.classification,
+      confidence: unknown.confidence,
+    },
     { severity: "P2", classification: "advisory", confidence: "medium" },
   );
   assert.equal(spreadResult.status, 0);
-  assert.equal(spreadPayload.findings.some(({ id }) => id === "empty-button-name"), false);
+  assert.equal(
+    spreadPayload.findings.some(({ id }) => id === "empty-button-name"),
+    false,
+  );
   assert.deepEqual(
     {
       severity: spreadUnknown.severity,
@@ -738,7 +891,10 @@ test("greater-than characters inside JSX attributes do not terminate tag analysi
 
   const payload = JSON.parse(runDetector(["--json", source]).stdout);
 
-  assert.equal(payload.findings.some(({ id }) => id === "button-name-risk"), true);
+  assert.equal(
+    payload.findings.some(({ id }) => id === "button-name-risk"),
+    true,
+  );
 });
 
 test("strict is an unambiguous P1 objective gate", (t) => {
@@ -779,7 +935,14 @@ test("help is a successful public CLI action while missing arguments remain an e
 });
 
 test("value-taking options reject missing values without consuming the next flag", () => {
-  for (const option of ["--out", "--baseline", "--allowlist", "--category", "--format", "--fail-on"]) {
+  for (const option of [
+    "--out",
+    "--baseline",
+    "--allowlist",
+    "--category",
+    "--format",
+    "--fail-on",
+  ]) {
     for (const args of [[option], [option, "--json", path.join(fixtures, "negative.tsx")]]) {
       const result = runDetector(args);
       assert.equal(result.status, 2, `${args.join(" ")} should be a usage error`);
@@ -799,8 +962,16 @@ test("directory symlinks and junctions are not followed during collection", (t) 
   fs.writeFileSync(path.join(target, "local.css"), ".local { transition: all 120ms; }");
   fs.writeFileSync(path.join(external, "external.css"), ".external { transition: all 120ms; }");
   try {
-    fs.symlinkSync(external, path.join(target, "linked"), process.platform === "win32" ? "junction" : "dir");
-    fs.symlinkSync(target, path.join(target, "cycle"), process.platform === "win32" ? "junction" : "dir");
+    fs.symlinkSync(
+      external,
+      path.join(target, "linked"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    fs.symlinkSync(
+      target,
+      path.join(target, "cycle"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
   } catch (error) {
     if (["EPERM", "EACCES", "ENOSYS"].includes(error.code)) {
       t.skip(`links unavailable: ${error.code}`);
@@ -812,7 +983,10 @@ test("directory symlinks and junctions are not followed during collection", (t) 
   const payload = JSON.parse(runDetector(["--json", target]).stdout);
 
   assert.equal(payload.files, 1);
-  assert.deepEqual([...new Set(payload.findings.map(({ file }) => path.basename(file)))], ["local.css"]);
+  assert.deepEqual(
+    [...new Set(payload.findings.map(({ file }) => path.basename(file)))],
+    ["local.css"],
+  );
 });
 
 test("inline option values preserve embedded equals characters", (t) => {

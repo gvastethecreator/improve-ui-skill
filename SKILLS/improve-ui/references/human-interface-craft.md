@@ -29,16 +29,16 @@ Familiarity is interaction grammar. Buttons act like buttons. Back works. Delete
 
 One question per principle before changing structure. A failed test names the user damage and the smallest move.
 
-| Test | Fails when | Smallest move |
-|---|---|---|
-| Purpose | A control, prompt, or panel costs time without serving the current task | Remove, delay, or demote it |
-| Agency | The path is forced, irreversible, or blocks interruption | Restore choice, undo, or a quieter interruption |
+| Test           | Fails when                                                                           | Smallest move                                                    |
+| -------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Purpose        | A control, prompt, or panel costs time without serving the current task              | Remove, delay, or demote it                                      |
+| Agency         | The path is forced, irreversible, or blocks interruption                             | Restore choice, undo, or a quieter interruption                  |
 | Responsibility | Data or device access is requested before the feature starts, or the reason is vague | Ask in context with a specific reason. Keep denied states usable |
-| Familiarity | Identical-looking controls behave differently, or a standard metaphor is redefined | Restore expected behavior and placement |
-| Flexibility | Large text, zoom, locale, or a second input mode breaks the task | Reflow, stack, or give a real alternative |
-| Simplicity | Chrome was hidden to look minimal, or a decision lacks the fact that makes it easy | Show the next action. Add the missing fact |
-| Craft | Press feedback, alignment, or a state change is unfinished | Fix the shared primitive, not the flourish |
-| Delight | Confetti or a mascot compensates for a broken path | Repair the path. Delight is a result, not a layer |
+| Familiarity    | Identical-looking controls behave differently, or a standard metaphor is redefined   | Restore expected behavior and placement                          |
+| Flexibility    | Large text, zoom, locale, or a second input mode breaks the task                     | Reflow, stack, or give a real alternative                        |
+| Simplicity     | Chrome was hidden to look minimal, or a decision lacks the fact that makes it easy   | Show the next action. Add the missing fact                       |
+| Craft          | Press feedback, alignment, or a state change is unfinished                           | Fix the shared primitive, not the flourish                       |
+| Delight        | Confetti or a mascot compensates for a broken path                                   | Repair the path. Delight is a result, not a layer                |
 
 ## Chrome versus content
 
@@ -102,17 +102,17 @@ Named writing-pattern repairs: [copy-and-writing.md](copy-and-writing.md). WCAG 
 
 A claim about a pattern here requires its costly state, not the happy path.
 
-| Pattern | State to verify |
-|---|---|
-| Modality | Open, complete, cancel, Escape, focus return |
-| Destructive | Confirm and cancel. Undo if claimed |
-| Large text | Largest supported size or 200% zoom. Essential text untruncated |
-| Permission | Denied and unavailable. Product still usable |
-| Onboarding | Skip, first real action, later-launch absence |
-| Progress | The operation in scope; determinate only when progress can be estimated, with honest pending and stalled states |
-| Search | No-results with reset. Recents if offered |
-| Transparency | `prefers-reduced-transparency` or solid fallback on frosted chrome |
-| Inclusion | The actual string, not a paraphrase |
+| Pattern      | State to verify                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| Modality     | Open, complete, cancel, Escape, focus return                                                                    |
+| Destructive  | Confirm and cancel. Undo if claimed                                                                             |
+| Large text   | Largest supported size or 200% zoom. Essential text untruncated                                                 |
+| Permission   | Denied and unavailable. Product still usable                                                                    |
+| Onboarding   | Skip, first real action, later-launch absence                                                                   |
+| Progress     | The operation in scope; determinate only when progress can be estimated, with honest pending and stalled states |
+| Search       | No-results with reset. Recents if offered                                                                       |
+| Transparency | `prefers-reduced-transparency` or solid fallback on frosted chrome                                              |
+| Inclusion    | The actual string, not a paraphrase                                                                             |
 
 Leave unexercised patterns `unknown`. This reference is not a standard.
 

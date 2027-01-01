@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Improve UI now installs one short guide with two outcomes: repair in the existing visual language, and reinvention. The previous long guide stays as the optional review toolkit.
+- Package checks now cover the guide and its agent metadata.
+- Added a typography reference and an in-page type audit. Leading and tracking start from the rendered font's own metrics, and wrap mode follows the role of the text.
+
 ## 2026-09-07
 
 - Adapted selected experience-design practices for shifted decision effort, interruption, partial results, cancellation, AI review, and outcome measurement.
@@ -18,4 +24,3 @@
 
 - Migrated package scripts and lockfile from npm to pnpm 11.20.0.
 - Updated Playwright to 1.62.1 and recorded the upstream release-notes location.
-

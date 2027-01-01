@@ -1,6 +1,6 @@
 # Existing Immersive Web UI
 
-Use only when existing UI already contains canvas, WebGL, Three.js, shaders, particles, maps/globes, physics, or scroll-led visual layers. Substantial renderer, game, or 3D work is out of scope; Improve UI owns integration quality and proof.
+Use only when existing UI already contains canvas, WebGL, Three.js, shaders, particles, maps/globes, physics, or scroll-led visual layers. Improve UI checks how the interface integrates with the scene. Substantial renderer, game or 3D work is outside this review.
 
 ## Purpose Gate
 

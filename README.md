@@ -1,11 +1,6 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/document.svg?title=Improve+UI&subtitle=Keep+the+product.+Remove+the+friction.&logo=wand2&theme=blue&align=center&mode=dark" />
-    <img alt="Improve UI — keep the product, remove the friction" src="https://shieldcn.dev/header/document.svg?title=Improve+UI&subtitle=Keep+the+product.+Remove+the+friction.&logo=wand2&theme=blue&align=center&mode=light" />
-  </picture>
-</p>
+# Improve UI
 
-> Evidence-gated Codex skill for diagnosing, repairing, auditing, and verifying an existing web interface.
+> Repair an existing web interface in its own visual language, or reinvent it.
 
 <p align="center">
   <a href="https://github.com/gvastethecreator/improve-ui-skill/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/gvastethecreator/improve-ui-skill.svg?workflow=ci&branch=main&variant=secondary&size=xs" /></a>
@@ -16,11 +11,20 @@
   <a href="LICENSE"><img alt="MIT license" src="https://shieldcn.dev/github/license/gvastethecreator/improve-ui-skill.svg?variant=secondary&size=xs" /></a>
 </p>
 
-[Project site](https://gvastethecreator.github.io/improve-ui-skill/) · [Install](#install) · [Operating contract](#operating-contract) · [Contributing](CONTRIBUTING.md)
+[Project site](https://gvastethecreator.github.io/improve-ui-skill/) · [Use it for](#use-it-for) · [Install](#install) · [Operating contract](#operating-contract) · [Contributing](CONTRIBUTING.md)
 
-Improve UI starts from a real product surface: editable source, a screenshot, a route, a component, or a running app. It preserves working product contracts, fixes the smallest systemic cause authorized by the request, and limits every completion claim to evidence that actually ran.
+## Use It For
 
-Scope covers existing web HUD, overlay, fallback, and integration quality, plus other existing web interfaces. Blank-canvas design, native UI, formal accessibility certification, and specialist renderer/game/3D-system implementation require their matching skills.
+- **Repair** keeps the original direction. It fixes one cause at a time, then checks the journey back, including focus and any changed choice.
+- **Reinvent** builds the page around something only this product can do. Use it for a new interface or a new direction.
+
+The [guide](SKILLS/improve-ui/SKILL.md) works on its own. The rest of this page documents the optional repair toolkit, which the guide does not load.
+
+## Repair Toolkit
+
+The repair toolkit starts from a real product surface, such as editable source, a screenshot, a route, a component, or a running app. It preserves working product contracts, fixes the smallest systemic cause authorized by the request, and limits every completion claim to evidence that actually ran.
+
+Scope covers existing web HUD, overlay, fallback, and integration quality, plus other existing web interfaces. Blank-canvas design, native UI, formal accessibility certification and specialist renderer/game/3D-system implementation are outside this toolkit.
 
 ## Operating Contract
 
@@ -32,13 +36,13 @@ Scope covers existing web HUD, overlay, fallback, and integration quality, plus 
 - Static analysis, evidence coverage, quality assessment, and regression expectations stay separate.
 - UI copy and report prose preserve product voice and sourced facts; named writing patterns remain advisory unless project policy makes them a gate.
 
-The skill selects one proportional profile:
+The toolkit tests three evidence profiles.
 
-| Profile | Use it for | Evidence bar |
-|---|---|---|
-| `micro` | One isolated defect | Same relevant state; same viewport when visual |
-| `focused` | One component, surface, or flow | Main path plus one relevant edge/recovery state |
-| `deep` | Broad/systemic or production-readiness work | Applicable dimensions, viewports, and executed state matrix |
+| Profile   | Use it for                                  | Evidence bar                                                |
+| --------- | ------------------------------------------- | ----------------------------------------------------------- |
+| `micro`   | One isolated defect                         | Same relevant state; same viewport when visual              |
+| `focused` | One component, surface, or flow             | Main path plus one relevant edge/recovery state             |
+| `deep`    | Broad/systemic or production-readiness work | Applicable dimensions, viewports, and executed state matrix |
 
 ## Install
 
@@ -48,9 +52,19 @@ Install with the Skills CLI:
 npx skills add gvastethecreator/improve-ui-skill --skill improve-ui
 ```
 
-Or clone the repository and install `SKILLS/improve-ui` through your Codex skill workflow.
+## Usage
 
-## Quick Start
+```text
+Use $improve-ui to make it easier to change a vote and return to the summary. Keep the design.
+```
+
+```text
+Use $improve-ui to reimagine this editor. Keep routes and shortcuts, but stop burying the canvas under diagnostics.
+```
+
+## Toolkit Quick Start
+
+These commands run from this repository.
 
 Run objective source checks. `--strict` blocks high-confidence objective P0/P1 findings; advisory visual heuristics do not fail by default.
 
@@ -127,15 +141,14 @@ The contract scenario suite in [evals/scenarios.json](./evals/scenarios.json) co
 
 CI runs validation and the full test suite on Windows and Ubuntu with Node 22 and 24.
 
-## Canonical Source And Local Junctions
+## Canonical source
 
-`SKILLS/improve-ui` is the only editable skill directory. On a maintainer machine, `agents-matrix`, `.agents`, and `.codex` must be direct junctions to that directory. Never edit or synchronize a second physical copy: copies drift and a mirror conflicts with the active junction topology.
-
-Consumer copy installs remain separate release artifacts; do not use them as a maintainer update path.
+`SKILLS/improve-ui` is the only editable skill directory. Workspace copies should be junctions or symbolic links to it.
 
 ## Package Map
 
-- [SKILL.md](./SKILLS/improve-ui/SKILL.md): compact trigger, authority, profile, routing, and output contract.
+- [`SKILL.md`](./SKILLS/improve-ui/SKILL.md): standalone repair and reinvention guide.
+- [Toolkit manual](./SKILLS/improve-ui/review-toolkit.md) covers the repair evidence profiles and output contract.
 - [`references/`](./SKILLS/improve-ui/references): progressive domain guidance for context, geometry, authorship, copy, motion, and synchronized reporting.
 - [detector-rules.md](./SKILLS/improve-ui/detector-rules.md): detector taxonomy, confidence, suppression, and baseline behavior.
 - [proof-recipes.md](./SKILLS/improve-ui/proof-recipes.md): executable CLI and evidence schemas.
@@ -157,4 +170,4 @@ MIT. See [LICENSE](./LICENSE).
 
 ## Support
 
-If Improve UI saves you review time, you can support continued maintenance through [GitHub Sponsors](https://github.com/sponsors/gvastethecreator) or [Ko-fi](https://ko-fi.com/gvaste).
+If the toolkit saves you review time, you can support continued maintenance through [GitHub Sponsors](https://github.com/sponsors/gvastethecreator) or [Ko-fi](https://ko-fi.com/gvaste).

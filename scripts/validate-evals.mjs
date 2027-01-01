@@ -4,9 +4,14 @@ import path from "node:path";
 
 const suitePath = path.resolve(process.argv[2] || "evals/scenarios.json");
 const errors = [];
+const catalog = JSON.parse(fs.readFileSync(new URL("../skills.sh.json", import.meta.url), "utf8"));
+const published = catalog.groupings.flatMap((group) => group.skills);
+if (published.length !== 1 || published[0] !== "improve-ui") {
+  errors.push("Only improve-ui may be listed.");
+}
 const contractVocabulary = new Set([
   "advisory-needs-confirmation",
-  "blank-canvas-negative",
+  "blank-canvas-reinvention",
   "change-proof-integrity",
   "context-aware-existing-ui",
   "deep-boundary",
@@ -48,6 +53,7 @@ const evidenceVocabulary = new Set([
   "visual-or-explicit-unknowns",
 ]);
 const requiredProfileByContract = new Map([
+  ["blank-canvas-reinvention", "deep"],
   ["tiny-repair", "micro"],
   ["focused-boundary", "focused"],
   ["deep-boundary", "deep"],
@@ -86,7 +92,8 @@ const ids = new Set();
 const scenarios = Array.isArray(suite.scenarios) ? suite.scenarios : [];
 for (const [index, scenario] of scenarios.entries()) {
   const label = scenario?.id || `scenario[${index}]`;
-  if (!/^[a-z0-9-]+$/.test(String(scenario?.id || ""))) errors.push(`${label}: id must use kebab-case.`);
+  if (!/^[a-z0-9-]+$/.test(String(scenario?.id || "")))
+    errors.push(`${label}: id must use kebab-case.`);
   if (ids.has(scenario?.id)) errors.push(`${label}: duplicate id.`);
   ids.add(scenario?.id);
 
@@ -101,19 +108,22 @@ for (const [index, scenario] of scenarios.entries()) {
     errors.push(`${label}: prompt must be a realistic task with at least 24 characters.`);
   }
   const expected = scenario?.expected;
-  if (!expected || typeof expected.trigger !== "boolean") errors.push(`${label}: expected.trigger must be boolean.`);
+  if (!expected || typeof expected.trigger !== "boolean")
+    errors.push(`${label}: expected.trigger must be boolean.`);
   if (!["none", "micro", "focused", "deep"].includes(expected?.profile)) {
     errors.push(`${label}: expected.profile is invalid.`);
   }
   if (!["forbidden", "allowed", "required"].includes(expected?.mutation)) {
     errors.push(`${label}: expected.mutation is invalid.`);
   }
-  if (!["off", "on"].includes(expected?.roast)) errors.push(`${label}: expected.roast must be off or on.`);
+  if (!["off", "on"].includes(expected?.roast))
+    errors.push(`${label}: expected.roast must be off or on.`);
   if (!Array.isArray(expected?.evidence)) {
     errors.push(`${label}: expected.evidence must be an array.`);
   } else {
     for (const evidence of expected.evidence) {
-      if (!evidenceVocabulary.has(evidence)) errors.push(`${label}: unknown evidence ${JSON.stringify(evidence)}.`);
+      if (!evidenceVocabulary.has(evidence))
+        errors.push(`${label}: unknown evidence ${JSON.stringify(evidence)}.`);
     }
   }
   if (expected?.trigger === false && expected?.profile !== "none") {
@@ -122,19 +132,33 @@ for (const [index, scenario] of scenarios.entries()) {
   if (expected?.trigger === true && expected?.profile === "none") {
     errors.push(`${label}: triggering scenarios must select a work profile.`);
   }
+  if (scenario?.contract === "blank-canvas-reinvention" &&
+    (expected?.trigger !== true || expected?.mutation !== "required" ||
+      !["runtime", "visual", "change-proof"].every((kind) => hasAnyEvidence(expected, [kind])))) {
+    errors.push(`${label}: reinvention requires implementation, runtime, visual and change proof.`);
+  }
   const requiredProfile = requiredProfileByContract.get(scenario?.contract);
   if (requiredProfile && expected?.profile !== requiredProfile) {
     errors.push(`${label}: ${scenario.contract} requires profile ${requiredProfile}.`);
   }
   if (
     scenario?.contract === "tiny-repair" &&
-    (expected?.trigger !== true || expected?.profile !== "micro" || expected?.mutation !== "required")
+    (expected?.trigger !== true ||
+      expected?.profile !== "micro" ||
+      expected?.mutation !== "required")
   ) {
-    errors.push(`${label}: tiny-repair requires trigger true, profile micro, and mutation required.`);
+    errors.push(
+      `${label}: tiny-repair requires trigger true, profile micro, and mutation required.`,
+    );
   }
   if (
     scenario?.contract === "tiny-repair" &&
-    !hasAnyEvidence(expected, ["runtime", "runtime-required", "runtime-or-explicit-unknowns", "explicit-unknowns"])
+    !hasAnyEvidence(expected, [
+      "runtime",
+      "runtime-required",
+      "runtime-or-explicit-unknowns",
+      "explicit-unknowns",
+    ])
   ) {
     errors.push(`${label}: tiny-repair requires runtime evidence or explicit unknowns.`);
   }
@@ -143,12 +167,21 @@ for (const [index, scenario] of scenarios.entries()) {
   }
   if (
     scenario?.contract === "context-aware-existing-ui" &&
-    (expected?.trigger !== true || !["focused", "deep"].includes(expected?.profile) || expected?.mutation !== "required")
+    (expected?.trigger !== true ||
+      !["focused", "deep"].includes(expected?.profile) ||
+      expected?.mutation !== "required")
   ) {
-    errors.push(`${label}: context-aware-existing-ui requires trigger true, profile focused or deep, and mutation required.`);
+    errors.push(
+      `${label}: context-aware-existing-ui requires trigger true, profile focused or deep, and mutation required.`,
+    );
   }
-  if (scenario?.contract === "deep-boundary" && (expected?.trigger !== true || expected?.mutation !== "required")) {
-    errors.push(`${label}: deep-boundary requires trigger true, profile deep, and mutation required.`);
+  if (
+    scenario?.contract === "deep-boundary" &&
+    (expected?.trigger !== true || expected?.mutation !== "required")
+  ) {
+    errors.push(
+      `${label}: deep-boundary requires trigger true, profile deep, and mutation required.`,
+    );
   }
   if (
     scenario?.contract === "deep-boundary" &&
@@ -164,15 +197,23 @@ for (const [index, scenario] of scenarios.entries()) {
   }
   if (scenario?.contract === "deep-boundary") {
     const coverage = expected?.coverage;
-    const allowedCoverageKeys = new Set(["stateFamilies", "viewports", "dimensionPolicy", "stateFixture"]);
+    const allowedCoverageKeys = new Set([
+      "stateFamilies",
+      "viewports",
+      "dimensionPolicy",
+      "stateFixture",
+    ]);
     if (!coverage || typeof coverage !== "object" || Array.isArray(coverage)) {
       errors.push(`${label}: deep-boundary requires a coverage object.`);
     } else {
       for (const key of Object.keys(coverage)) {
-        if (!allowedCoverageKeys.has(key)) errors.push(`${label}: coverage contains unknown key ${JSON.stringify(key)}.`);
+        if (!allowedCoverageKeys.has(key))
+          errors.push(`${label}: coverage contains unknown key ${JSON.stringify(key)}.`);
       }
       if (!isUniqueStringSet(coverage.stateFamilies, 3)) {
-        errors.push(`${label}: coverage.stateFamilies must contain at least 3 unique non-empty names.`);
+        errors.push(
+          `${label}: coverage.stateFamilies must contain at least 3 unique non-empty names.`,
+        );
       }
       if (!isUniqueStringSet(coverage.viewports, 2)) {
         errors.push(`${label}: coverage.viewports must contain at least 2 unique non-empty names.`);
@@ -181,14 +222,20 @@ for (const [index, scenario] of scenarios.entries()) {
         errors.push(`${label}: coverage.dimensionPolicy must be applicable-or-explicit-unknowns.`);
       }
       if (coverage.stateFixture !== "unavailable" && !isExistingFixture(coverage.stateFixture)) {
-        errors.push(`${label}: coverage.stateFixture must be unavailable or an existing fixture path.`);
+        errors.push(
+          `${label}: coverage.stateFixture must be unavailable or an existing fixture path.`,
+        );
       }
       if (coverage.stateFixture === "unavailable") {
         if (!hasAnyEvidence(expected, ["blocked-on-missing-state-fixtures"])) {
-          errors.push(`${label}: stateFixture unavailable requires blocked-on-missing-state-fixtures evidence.`);
+          errors.push(
+            `${label}: stateFixture unavailable requires blocked-on-missing-state-fixtures evidence.`,
+          );
         }
         if (!hasAnyEvidence(expected, ["change-proof-or-explicit-blocker"])) {
-          errors.push(`${label}: stateFixture unavailable requires change-proof-or-explicit-blocker evidence.`);
+          errors.push(
+            `${label}: stateFixture unavailable requires change-proof-or-explicit-blocker evidence.`,
+          );
         }
       } else {
         if (!hasAnyEvidence(expected, ["async-states"])) {
@@ -211,18 +258,27 @@ for (const [index, scenario] of scenarios.entries()) {
   ) {
     errors.push(
       `${label}: ${scenario.contract} requires trigger false, profile none, mutation forbidden, ` +
-      "and recommend-specialist-route evidence.",
+        "and recommend-specialist-route evidence.",
     );
   }
   if (
-    ["existing-web-hud-overlay-positive", "existing-prototype-positive", "reference-led-existing-ui"].includes(
-      scenario?.contract,
-    ) &&
-    (expected?.trigger !== true || expected?.profile !== "focused" || expected?.mutation !== "required")
+    [
+      "existing-web-hud-overlay-positive",
+      "existing-prototype-positive",
+      "reference-led-existing-ui",
+    ].includes(scenario?.contract) &&
+    (expected?.trigger !== true ||
+      expected?.profile !== "focused" ||
+      expected?.mutation !== "required")
   ) {
-    errors.push(`${label}: ${scenario.contract} requires trigger true, profile focused, and mutation required.`);
+    errors.push(
+      `${label}: ${scenario.contract} requires trigger true, profile focused, and mutation required.`,
+    );
   }
-  if (["pure-diagnose-read-only", "pure-verify-read-only"].includes(scenario?.contract) && expected?.mutation !== "forbidden") {
+  if (
+    ["pure-diagnose-read-only", "pure-verify-read-only"].includes(scenario?.contract) &&
+    expected?.mutation !== "forbidden"
+  ) {
     errors.push(`${label}: ${scenario.contract} requires mutation forbidden.`);
   }
   if (
@@ -248,14 +304,21 @@ for (const [index, scenario] of scenarios.entries()) {
       "explicit-unknowns",
     ])
   ) {
-    errors.push(`${label}: pure-verify-read-only requires runtime or visual evidence or explicit unknowns.`);
+    errors.push(
+      `${label}: pure-verify-read-only requires runtime or visual evidence or explicit unknowns.`,
+    );
   }
   if (scenario?.contract === "mixed-audit-fix" && expected?.mutation !== "required") {
     errors.push(`${label}: mixed-audit-fix requires mutation required.`);
   }
   if (
     existingUiImplementationContracts.has(scenario?.contract) &&
-    !hasAnyEvidence(expected, ["runtime", "runtime-required", "runtime-or-explicit-unknowns", "explicit-unknowns"])
+    !hasAnyEvidence(expected, [
+      "runtime",
+      "runtime-required",
+      "runtime-or-explicit-unknowns",
+      "explicit-unknowns",
+    ])
   ) {
     errors.push(`${label}: ${scenario.contract} requires runtime evidence or explicit unknowns.`);
   }
@@ -265,7 +328,10 @@ for (const [index, scenario] of scenarios.entries()) {
   ) {
     errors.push(`${label}: ${scenario.contract} requires visual evidence or explicit unknowns.`);
   }
-  if (existingUiImplementationContracts.has(scenario?.contract) && !hasAnyEvidence(expected, ["change-proof"])) {
+  if (
+    existingUiImplementationContracts.has(scenario?.contract) &&
+    !hasAnyEvidence(expected, ["change-proof"])
+  ) {
     errors.push(`${label}: ${scenario.contract} requires change-proof evidence.`);
   }
   if (scenario?.contract === "reference-led-existing-ui" && !hasAnyEvidence(expected, ["visual"])) {
@@ -274,15 +340,23 @@ for (const [index, scenario] of scenarios.entries()) {
 
   if (expected?.context !== undefined) {
     const context = expected.context;
-    const allowedContextKeys = new Set(["archetype", "userMode", "primaryArtifact", "costlyStates"]);
+    const allowedContextKeys = new Set([
+      "archetype",
+      "userMode",
+      "primaryArtifact",
+      "costlyStates",
+    ]);
     if (!context || typeof context !== "object" || Array.isArray(context)) {
       errors.push(`${label}: expected.context must be an object.`);
     } else {
       for (const key of Object.keys(context)) {
-        if (!allowedContextKeys.has(key)) errors.push(`${label}: expected.context contains unknown key ${JSON.stringify(key)}.`);
+        if (!allowedContextKeys.has(key))
+          errors.push(`${label}: expected.context contains unknown key ${JSON.stringify(key)}.`);
       }
       if (!contextArchetypes.has(context.archetype)) {
-        errors.push(`${label}: expected.context.archetype must use the product-context vocabulary.`);
+        errors.push(
+          `${label}: expected.context.archetype must use the product-context vocabulary.`,
+        );
       }
       if (typeof context.userMode !== "string" || !context.userMode.trim()) {
         errors.push(`${label}: expected.context.userMode must be a non-empty string.`);
@@ -291,37 +365,63 @@ for (const [index, scenario] of scenarios.entries()) {
         errors.push(`${label}: expected.context.primaryArtifact must be a non-empty string.`);
       }
       if (!isUniqueStringSet(context.costlyStates, 3)) {
-        errors.push(`${label}: expected.context.costlyStates must contain at least 3 unique states.`);
+        errors.push(
+          `${label}: expected.context.costlyStates must contain at least 3 unique states.`,
+        );
       }
     }
-  } else if (["context-aware-existing-ui", "existing-web-hud-overlay-positive", "existing-prototype-positive"].includes(scenario?.contract)) {
+  } else if (
+    [
+      "context-aware-existing-ui",
+      "existing-web-hud-overlay-positive",
+      "existing-prototype-positive",
+    ].includes(scenario?.contract)
+  ) {
     errors.push(`${label}: ${scenario.contract} requires an explicit product context.`);
   }
 
-  if (scenario?.contract === "existing-web-hud-overlay-positive" && expected?.context?.archetype !== "game-hud") {
+  if (
+    scenario?.contract === "existing-web-hud-overlay-positive" &&
+    expected?.context?.archetype !== "game-hud"
+  ) {
     errors.push(`${label}: existing-web-hud-overlay-positive must classify as game-hud.`);
   }
-  if (scenario?.contract === "existing-prototype-positive" && expected?.context?.archetype !== "interactive-prototype") {
+  if (
+    scenario?.contract === "existing-prototype-positive" &&
+    expected?.context?.archetype !== "interactive-prototype"
+  ) {
     errors.push(`${label}: existing-prototype-positive must classify as interactive-prototype.`);
   }
   if (
     scenario?.contract === "reference-led-existing-ui" &&
-    !hasAnyEvidence(expected, ["runtime", "runtime-required", "runtime-or-explicit-unknowns", "explicit-unknowns"])
+    !hasAnyEvidence(expected, [
+      "runtime",
+      "runtime-required",
+      "runtime-or-explicit-unknowns",
+      "explicit-unknowns",
+    ])
   ) {
-    errors.push(`${label}: reference-led-existing-ui requires runtime evidence or explicit unknowns.`);
+    errors.push(
+      `${label}: reference-led-existing-ui requires runtime evidence or explicit unknowns.`,
+    );
   }
   if (
     scenario?.contract === "reference-led-existing-ui" &&
     !hasAnyEvidence(expected, ["change-proof", "change-proof-or-explicit-blocker"])
   ) {
-    errors.push(`${label}: reference-led-existing-ui requires change-proof evidence or an explicit blocker.`);
+    errors.push(
+      `${label}: reference-led-existing-ui requires change-proof evidence or an explicit blocker.`,
+    );
   }
 
   if (scenario?.fixture !== undefined && scenario?.fixtures !== undefined) {
     errors.push(`${label}: use fixture or fixtures, not both.`);
   }
   const declaredFixtures = scenario?.fixtures ?? (scenario?.fixture ? [scenario.fixture] : []);
-  if (!Array.isArray(declaredFixtures) || declaredFixtures.some((fixture) => typeof fixture !== "string" || !fixture.trim())) {
+  if (
+    !Array.isArray(declaredFixtures) ||
+    declaredFixtures.some((fixture) => typeof fixture !== "string" || !fixture.trim())
+  ) {
     errors.push(`${label}: fixtures must be non-empty path strings.`);
   } else {
     for (const fixture of declaredFixtures) {
@@ -331,7 +431,9 @@ for (const [index, scenario] of scenarios.entries()) {
       const hasImage = declaredFixtures.some(isImageFixture);
       const hasEditableSource = declaredFixtures.some((fixture) => !isImageFixture(fixture));
       if (!hasImage || !hasEditableSource) {
-        errors.push(`${label}: reference-led-existing-ui requires editable source and an image reference fixture.`);
+        errors.push(
+          `${label}: reference-led-existing-ui requires editable source and an image reference fixture.`,
+        );
       }
     }
     if (scenario?.contract === "screenshot-only-review" && !declaredFixtures.some(isImageFixture)) {
@@ -340,7 +442,14 @@ for (const [index, scenario] of scenarios.entries()) {
   }
 }
 
-requireCoverage(scenarios.some(({ expected }) => expected?.trigger === false), "The suite needs a negative routing scenario.");
+requireCoverage(
+  scenarios.some(({ contract }) => contract === "blank-canvas-reinvention"),
+  "The suite needs a blank-canvas reinvention.",
+);
+requireCoverage(
+  scenarios.some(({ expected }) => expected?.trigger === false),
+  "The suite needs a negative routing scenario.",
+);
 requireCoverage(
   scenarios.some(({ contract }) => contract === "pure-diagnose-read-only"),
   "The suite needs a pure diagnose read-only contract.",
@@ -416,7 +525,10 @@ if (errors.length) {
 }
 
 const counts = Object.fromEntries(
-  ["routing", "workflow", "integrity"].map((kind) => [kind, scenarios.filter((item) => item.kind === kind).length]),
+  ["routing", "workflow", "integrity"].map((kind) => [
+    kind,
+    scenarios.filter((item) => item.kind === kind).length,
+  ]),
 );
 console.log(
   `${scenarios.length} evaluation scenarios passed structural validation ` +
@@ -428,7 +540,9 @@ function requireCoverage(condition, message) {
 }
 
 function hasAnyEvidence(expected, accepted) {
-  return Array.isArray(expected?.evidence) && expected.evidence.some((item) => accepted.includes(item));
+  return (
+    Array.isArray(expected?.evidence) && expected.evidence.some((item) => accepted.includes(item))
+  );
 }
 
 function isUniqueStringSet(value, minimum) {
@@ -441,7 +555,11 @@ function isUniqueStringSet(value, minimum) {
 }
 
 function isExistingFixture(value) {
-  return typeof value === "string" && value.trim().length > 0 && fs.existsSync(path.resolve(process.cwd(), value));
+  return (
+    typeof value === "string" &&
+    value.trim().length > 0 &&
+    fs.existsSync(path.resolve(process.cwd(), value))
+  );
 }
 
 function isImageFixture(value) {

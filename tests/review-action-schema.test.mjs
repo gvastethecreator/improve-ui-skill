@@ -29,7 +29,11 @@ test("malformed actions and assertions fail as controlled schema errors", () => 
   ];
 
   for (const [index, group] of invalidGroups.entries()) {
-    const actionFile = writeFixture(fixture.workspace, `invalid-${index}.json`, JSON.stringify(group));
+    const actionFile = writeFixture(
+      fixture.workspace,
+      `invalid-${index}.json`,
+      JSON.stringify(group),
+    );
     const result = runReview(["--path", fixture.target, "--actions", actionFile]);
     assert.equal(result.status, 2, `${JSON.stringify(group)}\n${result.stdout}\n${result.stderr}`);
     assert.match(result.stderr, /Invalid action group:/i);
@@ -38,15 +42,29 @@ test("malformed actions and assertions fail as controlled schema errors", () => 
 });
 
 test("effective action-group names and normalized artifact stems must be unique", () => {
-  for (const names of [["same", "same"], ["menu open", "menu-open"]]) {
+  for (const names of [
+    ["same", "same"],
+    ["menu open", "menu-open"],
+  ]) {
     const fixture = targetFixture("improve-ui-action-names-");
-    const first = writeFixture(fixture.workspace, "first.json", JSON.stringify({ name: names[0], actions: [] }));
-    const second = writeFixture(fixture.workspace, "second.json", JSON.stringify({ name: names[1], actions: [] }));
+    const first = writeFixture(
+      fixture.workspace,
+      "first.json",
+      JSON.stringify({ name: names[0], actions: [] }),
+    );
+    const second = writeFixture(
+      fixture.workspace,
+      "second.json",
+      JSON.stringify({ name: names[1], actions: [] }),
+    );
 
     const result = runReview([
-      "--path", fixture.target,
-      "--action-group", `first=${first}`,
-      "--action-group", `second=${second}`,
+      "--path",
+      fixture.target,
+      "--action-group",
+      `first=${first}`,
+      "--action-group",
+      `second=${second}`,
     ]);
 
     assert.equal(result.status, 2, result.stdout || result.stderr);
@@ -57,11 +75,15 @@ test("effective action-group names and normalized artifact stems must be unique"
 test("action metadata locates its source and fingerprints redacted typed values", () => {
   const fixture = targetFixture("improve-ui-action-metadata-");
   const secret = "not-for-report-output";
-  const actions = writeFixture(fixture.workspace, "actions.json", JSON.stringify({
-    name: "typed",
-    actions: [{ type: "type", selector: "#field", value: secret, timeout: 250 }],
-    assertions: [],
-  }));
+  const actions = writeFixture(
+    fixture.workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "typed",
+      actions: [{ type: "type", selector: "#field", value: secret, timeout: 250 }],
+      assertions: [],
+    }),
+  );
   const outDir = path.join(fixture.workspace, "report");
 
   const result = runReview(["--path", fixture.target, "--actions", actions, "--out", outDir]);

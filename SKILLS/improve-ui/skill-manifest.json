@@ -12,6 +12,7 @@
   "entrypoints": [
     "scripts/detect-ui-antipatterns.mjs",
     "scripts/run-interface-review.mjs",
-    "scripts/generate-design-report.mjs"
+    "scripts/generate-design-report.mjs",
+    "scripts/type-audit.js"
   ]
 }

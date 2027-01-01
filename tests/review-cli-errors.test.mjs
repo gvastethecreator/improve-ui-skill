@@ -21,7 +21,10 @@ test("help exits zero on stdout while missing or unknown arguments remain usage 
 });
 
 test("dead aggregate-score gates are rejected instead of implying automated quality scoring", () => {
-  for (const args of [["--fail-verdict", "good"], ["--fail-under-score", "14"]]) {
+  for (const args of [
+    ["--fail-verdict", "good"],
+    ["--fail-under-score", "14"],
+  ]) {
     const result = runReview(args);
     assert.equal(result.status, 2, result.stdout || result.stderr);
     assert.match(result.stderr, /Unknown option/);
@@ -94,7 +97,10 @@ test("invalid proof JSON emits a legible blocked report and exits non-zero", () 
   const review = readReview(outDir);
   assert.equal(review.assessment.verdict, "blocked");
   assert.equal(review.evidenceCoverage.changeProof.status, "blocked");
-  assert.match(review.ledger.blockers.map((blocker) => blocker.reason).join(" "), /could not be loaded.*json/i);
+  assert.match(
+    review.ledger.blockers.map((blocker) => blocker.reason).join(" "),
+    /could not be loaded.*json/i,
+  );
 });
 
 test("inline option values retain embedded equals characters", () => {
@@ -104,7 +110,10 @@ test("inline option values retain embedded equals characters", () => {
   const adapter = path.join(workspace, "playwright");
   fs.mkdirSync(adapter, { recursive: true });
   fs.writeFileSync(path.join(adapter, "package.json"), JSON.stringify({ main: "index.cjs" }));
-  fs.writeFileSync(path.join(adapter, "index.cjs"), "module.exports={chromium:{launch:async()=>{throw new Error('expected test stop')}}};");
+  fs.writeFileSync(
+    path.join(adapter, "index.cjs"),
+    "module.exports={chromium:{launch:async()=>{throw new Error('expected test stop')}}};",
+  );
 
   const result = runReview([`--url=${url}`, `--out=${outDir}`], {
     env: { PLAYWRIGHT_PATH: adapter },

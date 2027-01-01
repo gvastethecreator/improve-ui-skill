@@ -3,7 +3,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileUrl, makeWorkspace, readReview, runReview, sha256, pngBuffer, writeFixture } from "./review-helpers.mjs";
+import {
+  fileUrl,
+  makeWorkspace,
+  readReview,
+  runReview,
+  sha256,
+  pngBuffer,
+  writeFixture,
+} from "./review-helpers.mjs";
 
 test("omitting --out creates a unique temporary report without writing inside the cwd", (t) => {
   const workspace = makeWorkspace("improve-ui-temporary-output-");
@@ -20,7 +28,9 @@ test("omitting --out creates a unique temporary report without writing inside th
     const report = path.resolve(summary.outDir);
     const relativeToTemp = path.relative(path.resolve(os.tmpdir()), report);
     assert.equal(path.isAbsolute(summary.outDir), true);
-    assert.ok(relativeToTemp && relativeToTemp !== ".." && !relativeToTemp.startsWith(`..${path.sep}`));
+    assert.ok(
+      relativeToTemp && relativeToTemp !== ".." && !relativeToTemp.startsWith(`..${path.sep}`),
+    );
     assert.equal(summary.outputMode, "temporary");
     assert.equal(readReview(report).metadata.output.mode, "temporary");
     reports.push(report);
@@ -52,11 +62,14 @@ test("a forged ownership marker cannot claim and delete an arbitrary user file",
   const target = writeFixture(workspace, "target.tsx", "export const Target = () => <main />;");
   const outDir = path.join(workspace, "report");
   const userFile = writeFixture(outDir, "screenshots/user-upload.png", "do not delete\n");
-  fs.writeFileSync(path.join(outDir, ".improve-ui-owned.json"), JSON.stringify({
-    schemaVersion: 2,
-    owner: "improve-ui-review",
-    files: [{ path: "screenshots/user-upload.png", sha256: sha256(userFile) }],
-  }));
+  fs.writeFileSync(
+    path.join(outDir, ".improve-ui-owned.json"),
+    JSON.stringify({
+      schemaVersion: 2,
+      owner: "improve-ui-review",
+      files: [{ path: "screenshots/user-upload.png", sha256: sha256(userFile) }],
+    }),
+  );
 
   const result = runReview(["--path", target, "--out", outDir, "--strict"]);
 
@@ -70,16 +83,23 @@ test("cleanup validates every recorded hash before deleting any prior artifact",
   const target = writeFixture(workspace, "target.tsx", "export const Target = () => <main />;");
   const outDir = path.join(workspace, "report");
   const priorReview = writeFixture(outDir, "review.json", "prior review\n");
-  const screenshot = writeFixture(outDir, "screenshots/state-320x240-viewport.png", "prior screenshot\n");
+  const screenshot = writeFixture(
+    outDir,
+    "screenshots/state-320x240-viewport.png",
+    "prior screenshot\n",
+  );
   const originalScreenshotHash = sha256(screenshot);
-  fs.writeFileSync(path.join(outDir, ".improve-ui-owned.json"), JSON.stringify({
-    schemaVersion: 2,
-    owner: "improve-ui-review",
-    files: [
-      { path: "review.json", sha256: sha256(priorReview) },
-      { path: "screenshots/state-320x240-viewport.png", sha256: originalScreenshotHash },
-    ],
-  }));
+  fs.writeFileSync(
+    path.join(outDir, ".improve-ui-owned.json"),
+    JSON.stringify({
+      schemaVersion: 2,
+      owner: "improve-ui-review",
+      files: [
+        { path: "review.json", sha256: sha256(priorReview) },
+        { path: "screenshots/state-320x240-viewport.png", sha256: originalScreenshotHash },
+      ],
+    }),
+  );
   fs.writeFileSync(screenshot, "user edited screenshot\n");
 
   const result = runReview(["--path", target, "--out", outDir, "--strict"]);
@@ -95,14 +115,17 @@ test("duplicate ownership entries are rejected before cleanup deletes anything",
   const outDir = path.join(workspace, "report");
   const priorReview = writeFixture(outDir, "review.json", "prior review\n");
   const digest = sha256(priorReview);
-  fs.writeFileSync(path.join(outDir, ".improve-ui-owned.json"), JSON.stringify({
-    schemaVersion: 2,
-    owner: "improve-ui-review",
-    files: [
-      { path: "review.json", sha256: digest },
-      { path: "review.json", sha256: digest },
-    ],
-  }));
+  fs.writeFileSync(
+    path.join(outDir, ".improve-ui-owned.json"),
+    JSON.stringify({
+      schemaVersion: 2,
+      owner: "improve-ui-review",
+      files: [
+        { path: "review.json", sha256: digest },
+        { path: "review.json", sha256: digest },
+      ],
+    }),
+  );
 
   const result = runReview(["--path", target, "--out", outDir, "--strict"]);
 
@@ -113,31 +136,65 @@ test("duplicate ownership entries are rejected before cleanup deletes anything",
 
 test("an unowned planned screenshot collision is rejected before runtime can overwrite it", () => {
   const workspace = makeWorkspace("improve-ui-proof-overlap-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "state",
-    actions: [{ type: "click", selector: "#ready" }],
-    assertions: [{ type: "visible", selector: "#ready" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "state",
+      actions: [{ type: "click", selector: "#ready" }],
+      assertions: [{ type: "visible", selector: "#ready" }],
+    }),
+  );
   const outDir = path.join(workspace, "report");
-  const overwritten = writeFixture(outDir, "screenshots/state-64x48-viewport.png", pngBuffer(64, 48, [200, 10, 10, 255]));
+  const overwritten = writeFixture(
+    outDir,
+    "screenshots/state-64x48-viewport.png",
+    pngBuffer(64, 48, [200, 10, 10, 255]),
+  );
   const before = writeFixture(workspace, "before.png", pngBuffer(64, 48, [10, 10, 200, 255]));
-  const proof = writeFixture(workspace, "proof.json", JSON.stringify({
-    version: 1,
-    claim: "The viewport changed.",
-    before: { artifact: "before.png", state: "state", viewport: "64x48", kind: "viewport", sha256: sha256(before) },
-    after: { artifact: path.relative(workspace, overwritten), state: "state", viewport: "64x48", kind: "viewport", sha256: sha256(overwritten) },
-  }));
+  const proof = writeFixture(
+    workspace,
+    "proof.json",
+    JSON.stringify({
+      version: 1,
+      claim: "The viewport changed.",
+      before: {
+        artifact: "before.png",
+        state: "state",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(before),
+      },
+      after: {
+        artifact: path.relative(workspace, overwritten),
+        state: "state",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(overwritten),
+      },
+    }),
+  );
   const expectedOldHash = sha256(overwritten);
 
   const result = runReview([
-    "--url", fileUrl(html),
-    "--actions", actions,
-    "--viewport", "64x48",
-    "--settle-ms", "0",
-    "--proof-manifest", proof,
+    "--url",
+    fileUrl(html),
+    "--actions",
+    actions,
+    "--viewport",
+    "64x48",
+    "--settle-ms",
+    "0",
+    "--proof-manifest",
+    proof,
     "--require-change-proof",
-    "--out", outDir,
+    "--out",
+    outDir,
     "--strict",
   ]);
 
@@ -148,28 +205,58 @@ test("an unowned planned screenshot collision is rejected before runtime can ove
 
 test("change proof cannot claim a report path that will be overwritten later in the run", () => {
   const workspace = makeWorkspace("improve-ui-proof-future-output-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "state",
-    actions: [{ type: "wait", ms: 0 }],
-    assertions: [{ type: "visible", selector: "#ready" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "state",
+      actions: [{ type: "wait", ms: 0 }],
+      assertions: [{ type: "visible", selector: "#ready" }],
+    }),
+  );
   const before = writeFixture(workspace, "before.png", pngBuffer(64, 48, [10, 10, 200, 255]));
-  const afterTemplate = writeFixture(workspace, "after-template.png", pngBuffer(64, 48, [200, 10, 10, 255]));
+  const afterTemplate = writeFixture(
+    workspace,
+    "after-template.png",
+    pngBuffer(64, 48, [200, 10, 10, 255]),
+  );
   const outDir = path.join(workspace, "report");
   const futureReadme = path.join(outDir, "README.md");
-  const proof = writeFixture(workspace, "proof.json", JSON.stringify({
-    version: 1,
-    claim: "The viewport changed.",
-    before: { artifact: "before.png", state: "state", viewport: "64x48", kind: "viewport", sha256: sha256(before) },
-    after: { artifact: "report/README.md", state: "state", viewport: "64x48", kind: "viewport", sha256: sha256(afterTemplate) },
-  }));
+  const proof = writeFixture(
+    workspace,
+    "proof.json",
+    JSON.stringify({
+      version: 1,
+      claim: "The viewport changed.",
+      before: {
+        artifact: "before.png",
+        state: "state",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(before),
+      },
+      after: {
+        artifact: "report/README.md",
+        state: "state",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(afterTemplate),
+      },
+    }),
+  );
   const adapter = path.join(workspace, "playwright");
   const screenshotPng = pngBuffer(64, 48).toString("base64");
   const claimedAfterPng = fs.readFileSync(afterTemplate).toString("base64");
   fs.mkdirSync(adapter);
   fs.writeFileSync(path.join(adapter, "package.json"), JSON.stringify({ main: "index.cjs" }));
-  fs.writeFileSync(path.join(adapter, "index.cjs"), `
+  fs.writeFileSync(
+    path.join(adapter, "index.cjs"),
+    `
 const fs = require("node:fs");
 const page = {
   on() {}, async addInitScript() {}, async goto() {}, async waitForTimeout() {},
@@ -186,24 +273,41 @@ const page = {
   url() { return "https://example.test"; }
 };
 module.exports = { chromium: { launch: async () => ({ version: () => "test-browser", newPage: async () => page, close: async () => {} }) } };
-`);
+`,
+  );
 
-  const result = runReview([
-    "--url", fileUrl(html),
-    "--actions", actions,
-    "--viewport", "64x48",
-    "--settle-ms", "0",
-    "--proof-manifest", proof,
-    "--require-change-proof",
-    "--out", outDir,
-    "--strict",
-  ], { env: { PLAYWRIGHT_PATH: adapter } });
+  const result = runReview(
+    [
+      "--url",
+      fileUrl(html),
+      "--actions",
+      actions,
+      "--viewport",
+      "64x48",
+      "--settle-ms",
+      "0",
+      "--proof-manifest",
+      proof,
+      "--require-change-proof",
+      "--out",
+      outDir,
+      "--strict",
+    ],
+    { env: { PLAYWRIGHT_PATH: adapter } },
+  );
 
   assert.equal(result.status, 1, result.stdout || result.stderr);
   const review = readReview(outDir);
   assert.equal(review.evidenceCoverage.changeProof.status, "blocked");
-  assert.match(review.ledger.blockers.map((blocker) => blocker.reason).join(" "), /overlap|reserved|owned output/i);
-  assert.notEqual(sha256(futureReadme), sha256(afterTemplate), "the report replaces the transient claimed artifact");
+  assert.match(
+    review.ledger.blockers.map((blocker) => blocker.reason).join(" "),
+    /overlap|reserved|owned output/i,
+  );
+  assert.notEqual(
+    sha256(futureReadme),
+    sha256(afterTemplate),
+    "the report replaces the transient claimed artifact",
+  );
 });
 
 for (const aliasKind of ["symlink", "hard-link"]) {
@@ -216,23 +320,36 @@ for (const aliasKind of ["symlink", "hard-link"]) {
     assert.equal(result.status, 1, result.stdout || result.stderr);
     const review = readReview(fixture.outDir);
     assert.equal(review.evidenceCoverage.changeProof.status, "blocked");
-    assert.match(review.ledger.blockers.map((blocker) => blocker.reason).join(" "), /alias|physical|reserved|owned output|overlap/i);
+    assert.match(
+      review.ledger.blockers.map((blocker) => blocker.reason).join(" "),
+      /alias|physical|reserved|owned output|overlap/i,
+    );
   });
 }
 
 test("a screenshot written before a later capture failure remains owned and does not wedge the next run", () => {
   const workspace = makeWorkspace("improve-ui-partial-screenshot-");
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "state",
-    actions: [{ type: "wait", ms: 0 }],
-    assertions: [{ type: "visible", selector: "#ready" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "state",
+      actions: [{ type: "wait", ms: 0 }],
+      assertions: [{ type: "visible", selector: "#ready" }],
+    }),
+  );
   const adapter = path.join(workspace, "playwright");
   const screenshotPng = pngBuffer(64, 48).toString("base64");
   fs.mkdirSync(adapter);
   fs.writeFileSync(path.join(adapter, "package.json"), JSON.stringify({ main: "index.cjs" }));
-  fs.writeFileSync(path.join(adapter, "index.cjs"), `
+  fs.writeFileSync(
+    path.join(adapter, "index.cjs"),
+    `
 const fs = require("node:fs");
 let screenshotCount = 0;
 const page = {
@@ -251,18 +368,39 @@ const page = {
   url() { return "https://example.test"; }
 };
 module.exports = { chromium: { launch: async () => ({ version: () => "test-browser", newPage: async () => page, close: async () => {} }) } };
-`);
+`,
+  );
   const outDir = path.join(workspace, "report");
   const viewportScreenshot = path.join(outDir, "screenshots", "state-64x48-viewport.png");
 
-  const first = runReview([
-    "--url", fileUrl(html), "--actions", actions, "--viewport", "64x48", "--settle-ms", "0", "--out", outDir, "--strict",
-  ], { env: { PLAYWRIGHT_PATH: adapter } });
+  const first = runReview(
+    [
+      "--url",
+      fileUrl(html),
+      "--actions",
+      actions,
+      "--viewport",
+      "64x48",
+      "--settle-ms",
+      "0",
+      "--out",
+      outDir,
+      "--strict",
+    ],
+    { env: { PLAYWRIGHT_PATH: adapter } },
+  );
 
   assert.equal(first.status, 1, first.stdout || first.stderr);
   assert.equal(fs.existsSync(viewportScreenshot), true);
   const marker = JSON.parse(fs.readFileSync(path.join(outDir, ".improve-ui-owned.json"), "utf8"));
-  assert.equal(marker.files.some((entry) => entry.path === "screenshots/state-64x48-viewport.png" && entry.sha256 === sha256(viewportScreenshot)), true);
+  assert.equal(
+    marker.files.some(
+      (entry) =>
+        entry.path === "screenshots/state-64x48-viewport.png" &&
+        entry.sha256 === sha256(viewportScreenshot),
+    ),
+    true,
+  );
 
   const second = runReview(["--path", html, "--out", outDir, "--strict"]);
 
@@ -274,12 +412,19 @@ test("an owned descendant whose name starts with two dots is still inside the ou
   const workspace = makeWorkspace("improve-ui-dotdot-name-");
   const target = writeFixture(workspace, "target.tsx", "export const Target = () => <main />;");
   const outDir = path.join(workspace, "report");
-  const oldEvidence = writeFixture(outDir, "screenshots/..evidence-320x240-viewport.png", "owned stale evidence");
-  fs.writeFileSync(path.join(outDir, ".improve-ui-owned.json"), JSON.stringify({
-    schemaVersion: 2,
-    owner: "improve-ui-review",
-    files: [{ path: "screenshots/..evidence-320x240-viewport.png", sha256: sha256(oldEvidence) }],
-  }));
+  const oldEvidence = writeFixture(
+    outDir,
+    "screenshots/..evidence-320x240-viewport.png",
+    "owned stale evidence",
+  );
+  fs.writeFileSync(
+    path.join(outDir, ".improve-ui-owned.json"),
+    JSON.stringify({
+      schemaVersion: 2,
+      owner: "improve-ui-review",
+      files: [{ path: "screenshots/..evidence-320x240-viewport.png", sha256: sha256(oldEvidence) }],
+    }),
+  );
 
   const result = runReview(["--path", target, "--out", outDir, "--strict"]);
 
@@ -289,10 +434,20 @@ test("an owned descendant whose name starts with two dots is still inside the ou
 
 function sameRunScreenshotAliasFixture(aliasKind) {
   const workspace = makeWorkspace(`improve-ui-proof-${aliasKind}-alias-`);
-  const html = writeFixture(workspace, "index.html", '<!doctype html><button id="ready">Ready</button>');
-  const actions = writeFixture(workspace, "actions.json", JSON.stringify({
-    name: "state", actions: [{ type: "wait", ms: 0 }], assertions: [{ type: "visible", selector: "#ready" }],
-  }));
+  const html = writeFixture(
+    workspace,
+    "index.html",
+    '<!doctype html><button id="ready">Ready</button>',
+  );
+  const actions = writeFixture(
+    workspace,
+    "actions.json",
+    JSON.stringify({
+      name: "state",
+      actions: [{ type: "wait", ms: 0 }],
+      assertions: [{ type: "visible", selector: "#ready" }],
+    }),
+  );
   const outDir = path.join(workspace, "report");
   const screenshotsDir = path.join(outDir, "screenshots");
   fs.mkdirSync(screenshotsDir, { recursive: true });
@@ -320,16 +475,34 @@ function sameRunScreenshotAliasFixture(aliasKind) {
   const before = writeFixture(workspace, "before.png", pngBuffer(64, 48, [10, 10, 200, 255]));
   const afterBytes = pngBuffer(64, 48, [200, 10, 10, 255]);
   const afterTemplate = writeFixture(workspace, "after-template.png", afterBytes);
-  const proof = writeFixture(workspace, "proof.json", JSON.stringify({
-    version: 1,
-    claim: "The viewport changed.",
-    before: { artifact: "before.png", state: "state", viewport: "64x48", kind: "viewport", sha256: sha256(before) },
-    after: { artifact: path.relative(workspace, aliasPath), state: "state", viewport: "64x48", kind: "viewport", sha256: sha256(afterTemplate) },
-  }));
+  const proof = writeFixture(
+    workspace,
+    "proof.json",
+    JSON.stringify({
+      version: 1,
+      claim: "The viewport changed.",
+      before: {
+        artifact: "before.png",
+        state: "state",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(before),
+      },
+      after: {
+        artifact: path.relative(workspace, aliasPath),
+        state: "state",
+        viewport: "64x48",
+        kind: "viewport",
+        sha256: sha256(afterTemplate),
+      },
+    }),
+  );
   const adapter = path.join(workspace, "playwright");
   fs.mkdirSync(adapter);
   fs.writeFileSync(path.join(adapter, "package.json"), JSON.stringify({ main: "index.cjs" }));
-  fs.writeFileSync(path.join(adapter, "index.cjs"), `
+  fs.writeFileSync(
+    path.join(adapter, "index.cjs"),
+    `
 const fs = require("node:fs");
 const bytes = Buffer.from("${afterBytes.toString("base64")}", "base64");
 const aliasPath = ${JSON.stringify(aliasKind === "hard-link" ? aliasPath : null)};
@@ -348,11 +521,26 @@ const page = {
   url() { return "https://example.test"; }
 };
 module.exports = { chromium: { launch: async () => ({ version: () => "test-browser", newPage: async () => page, close: async () => {} }) } };
-`);
+`,
+  );
   return {
     adapter,
     outDir,
-    args: ["--url", fileUrl(html), "--actions", actions, "--viewport", "64x48", "--settle-ms", "0",
-      "--proof-manifest", proof, "--require-change-proof", "--out", outDir, "--strict"],
+    args: [
+      "--url",
+      fileUrl(html),
+      "--actions",
+      actions,
+      "--viewport",
+      "64x48",
+      "--settle-ms",
+      "0",
+      "--proof-manifest",
+      proof,
+      "--require-change-proof",
+      "--out",
+      outDir,
+      "--strict",
+    ],
   };
 }

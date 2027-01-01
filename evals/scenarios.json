@@ -13,7 +13,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"]
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ]
       }
     },
     {
@@ -41,7 +46,13 @@
         "profile": "deep",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "blocked-on-missing-state-fixtures", "change-proof-or-explicit-blocker"],
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "blocked-on-missing-state-fixtures",
+          "change-proof-or-explicit-blocker"
+        ],
         "context": {
           "archetype": "dashboard-analytics",
           "userMode": "decide",
@@ -57,16 +68,16 @@
       }
     },
     {
-      "id": "route-blank-canvas-away",
-      "contract": "blank-canvas-negative",
+      "id": "route-blank-canvas-reinvention",
+      "contract": "blank-canvas-reinvention",
       "kind": "routing",
       "prompt": "Invent and build a completely new visual direction for a product that has no existing UI, screenshots, code, or design system.",
       "expected": {
-        "trigger": false,
-        "profile": "none",
-        "mutation": "forbidden",
+        "trigger": true,
+        "profile": "deep",
+        "mutation": "required",
         "roast": "off",
-        "evidence": []
+        "evidence": ["runtime", "visual", "change-proof"]
       }
     },
     {
@@ -105,7 +116,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"],
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ],
         "context": {
           "archetype": "game-hud",
           "userMode": "act/respond",
@@ -124,12 +140,22 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"],
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ],
         "context": {
           "archetype": "interactive-prototype",
           "userMode": "explore/create",
           "primaryArtifact": "interactive output",
-          "costlyStates": ["nonblank-output", "extreme-parameters", "unsupported-capability", "export-failure"]
+          "costlyStates": [
+            "nonblank-output",
+            "extreme-parameters",
+            "unsupported-capability",
+            "export-failure"
+          ]
         }
       }
     },
@@ -143,12 +169,22 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"],
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ],
         "context": {
           "archetype": "studio-editor",
           "userMode": "create/edit",
           "primaryArtifact": "current frame and timeline",
-          "costlyStates": ["selection-scope", "unsaved-conflict", "collapsed-panels", "export-failure"]
+          "costlyStates": [
+            "selection-scope",
+            "unsaved-conflict",
+            "collapsed-panels",
+            "export-failure"
+          ]
         }
       }
     },
@@ -162,7 +198,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"],
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ],
         "context": {
           "archetype": "command-center",
           "userMode": "monitor/respond",
@@ -185,7 +226,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual", "change-proof-or-explicit-blocker"]
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual",
+          "change-proof-or-explicit-blocker"
+        ]
       }
     },
     {
@@ -206,7 +252,7 @@
       "id": "roast-requires-explicit-opt-in",
       "contract": "roast-opt-in",
       "kind": "workflow",
-      "prompt": "Roast this implemented landing page ruthlessly, but keep every criticism tied to concrete interface evidence and severity.",
+      "prompt": "Use $improve-ui to roast this implemented landing page, but keep every criticism tied to concrete interface evidence and severity.",
       "fixture": "SKILLS/improve-ui/fixtures/cases/landing-repair/before",
       "expected": {
         "trigger": true,
@@ -255,7 +301,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"]
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ]
       }
     },
     {
@@ -338,7 +389,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"]
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ]
       }
     },
     {
@@ -352,7 +408,12 @@
         "profile": "focused",
         "mutation": "required",
         "roast": "off",
-        "evidence": ["static", "runtime-or-explicit-unknowns", "visual-or-explicit-unknowns", "change-proof"]
+        "evidence": [
+          "static",
+          "runtime-or-explicit-unknowns",
+          "visual-or-explicit-unknowns",
+          "change-proof"
+        ]
       }
     },
     {
@@ -366,11 +427,7 @@
         "profile": "focused",
         "mutation": "forbidden",
         "roast": "off",
-        "evidence": [
-          "static",
-          "visual-or-explicit-unknowns",
-          "runtime-or-explicit-unknowns"
-        ]
+        "evidence": ["static", "visual-or-explicit-unknowns", "runtime-or-explicit-unknowns"]
       },
       "must": [
         "Identify selection retained across a region change as an action-scope failure and trace it to the filter and selected set.",
@@ -396,9 +453,7 @@
         "profile": "focused",
         "mutation": "forbidden",
         "roast": "off",
-        "evidence": [
-          "explicit-unknowns"
-        ]
+        "evidence": ["explicit-unknowns"]
       },
       "must": [
         "Distinguish recall demands from comparing visible information; do not treat a working-memory number as a column limit.",
@@ -422,9 +477,7 @@
         "profile": "focused",
         "mutation": "forbidden",
         "roast": "off",
-        "evidence": [
-          "explicit-unknowns"
-        ]
+        "evidence": ["explicit-unknowns"]
       },
       "must": [
         "Preserve A as confirmed output, B as failed, and C as unknown until reconciled.",
@@ -448,9 +501,7 @@
         "profile": "focused",
         "mutation": "forbidden",
         "roast": "off",
-        "evidence": [
-          "explicit-unknowns"
-        ]
+        "evidence": ["explicit-unknowns"]
       },
       "must": [
         "Separate acceptance volume from correct task outcomes and identify increased acceptance of known errors.",
