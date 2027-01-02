@@ -18,10 +18,10 @@
     "check": "node scripts/validate-skill.mjs SKILLS/improve-ui && node scripts/validate-evals.mjs evals/scenarios.json && node --check SKILLS/improve-ui/scripts/detect-ui-antipatterns.mjs && node --check SKILLS/improve-ui/scripts/run-interface-review.mjs && node --check SKILLS/improve-ui/scripts/generate-design-report.mjs && node --check SKILLS/improve-ui/scripts/type-audit.js && node scripts/run-tests.mjs --profile core && node scripts/run-tests.mjs --profile browser"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
+    "playwright": "1.66.1"
   },
   "engines": {
     "node": ">=22.13"
   },
-  "packageManager": "pnpm@11.21.0"
+  "packageManager": "pnpm@12.31.0"
 }

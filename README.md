@@ -141,9 +141,9 @@ The contract scenario suite in [evals/scenarios.json](./evals/scenarios.json) co
 
 CI runs validation and the full test suite on Windows and Ubuntu with Node 22 and 24.
 
-## Canonical source
+## Canonical Source
 
-`SKILLS/improve-ui` is the only editable skill directory. Workspace copies should be junctions or symbolic links to it.
+`SKILLS/improve-ui` is the single editable skill directory. Consumer copy installs remain separate release artifacts; do not use them as a maintainer update path.
 
 ## Package Map
 
